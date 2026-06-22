@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcard Từ Vựng Tiếng Anh Thông Minh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    /* Hiệu ứng lật 3D */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    
+    /* Tùy chỉnh thanh cuộn */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-100">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">EN-VI Dict Card</h1>
+          <p class="text-xs text-slate-500 font-medium">Học từ vựng thông minh bằng Flashcard 3D và Trợ lý AI</p>
+        </div>
+      </div>
+      
+      <!-- Bộ lọc và tìm kiếm nhanh -->
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:flex-initial">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Tìm kiếm từ vựng..." 
+            class="pl-9 pr-4 py-2 w-full sm:w-64 text-sm bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-500 rounded-xl outline-none transition-all duration-200"
+          >
+        </div>
+        <!-- Nút Trộn thẻ / Học theo thứ tự -->
+        <button 
+          id="btnShuffle" 
+          class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all"
+          title="Chuyển đổi Thứ tự / Trộn ngẫu nhiên"
+        >
+          <i data-lucide="sort-asc" class="w-4 h-4" id="shuffleIcon"></i>
+          <span id="shuffleText">Theo thứ tự A-Z</span>
+        </button>
+        <!-- Nút từ đã lưu -->
+        <button 
+          id="btnFilterStarred" 
+          class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-amber-50 hover:text-amber-600 rounded-xl transition-all"
+        >
+          <i data-lucide="star" class="w-4 h-4"></i>
+          <span>Từ đã lưu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
+    
+    <!-- Left Panel: Navigation & Statistics -->
+    <div class="w-full lg:w-80 flex flex-col gap-4 shrink-0">
+      
+      <!-- Thống kê tiến độ -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Tiến độ học tập</h3>
+        <div class="flex items-end justify-between mb-2">
+          <span class="text-3xl font-extrabold text-slate-800" id="progressCount">0/88</span>
+          <span class="text-sm font-bold text-indigo-600" id="progressPercent">0%</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="progressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2 text-center">
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+            <span class="block text-xs font-semibold text-slate-400">Đã học</span>
+            <span class="text-lg font-bold text-emerald-600" id="statLearned">0</span>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+            <span class="block text-xs font-semibold text-slate-400">Đã lưu</span>
+            <span class="text-lg font-bold text-amber-500" id="statStarred">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách từ vựng dạng rút gọn bên lề -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col min-h-[340px] lg:max-h-[500px]">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Danh sách từ</span>
+            <span class="text-xs font-semibold bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-md" id="filteredCount">88 từ</span>
+          </div>
+          <!-- Nút Thêm từ mới -->
+          <button 
+            id="btnOpenAddModal" 
+            class="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition-all animate-pulse"
+            title="Thêm từ vựng mới"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Thêm từ</span>
+          </button>
+        </div>
+        <!-- Letter Shortcuts -->
+        <div class="flex gap-1 overflow-x-auto pb-2 mb-2 text-xs font-bold text-slate-400 border-b border-slate-100" id="alphabetFilters">
+          <!-- JS Dynamic Alphabet Buttons -->
+        </div>
+        <!-- Scrollable list - CHỈ HIỂN THỊ TỐI ĐA 5 TỪ VÀ NÚT XEM THÊM -->
+        <div class="flex-1 flex flex-col justify-between">
+          <div id="wordList" class="space-y-1 text-sm overflow-hidden mb-2">
+            <!-- JS Dynamic Content (Max 5 items) -->
+          </div>
+          <button 
+            id="btnOpenFullList" 
+            class="w-full py-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all mt-2"
+          >
+            <i data-lucide="expand" class="w-3.5 h-3.5"></i>
+            <span>Xem đầy đủ danh sách</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Interactive Flashcard Card Area -->
+    <div class="flex-1 flex flex-col gap-6 justify-center">
+      
+      <!-- Bộ điều khiển chế độ lật -->
+      <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+          <!-- Tiêu đề thẻ hiện tại -->
+          <span class="text-base font-extrabold text-indigo-600 tracking-wide uppercase" id="currentViewMode">ACCUMULATE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Phát âm -->
+          <button id="btnSpeech" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-xl transition-colors" title="Nghe phát âm chuẩn">
+            <i data-lucide="volume-2" class="w-5 h-5"></i>
+          </button>
+          <!-- Yêu thích -->
+          <button id="btnToggleStar" class="p-2 text-slate-400 hover:text-amber-500 hover:bg-slate-100 rounded-xl transition-colors" title="Lưu từ vựng">
+            <i data-lucide="star" class="w-5 h-5"></i>
+          </button>
+          <div class="h-6 w-px bg-slate-200 mx-1"></div>
+          <!-- SỬA TỪ -->
+          <button id="btnEditCurrentWord" class="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors" title="Chỉnh sửa từ vựng">
+            <i data-lucide="pencil" class="w-5 h-5"></i>
+          </button>
+          <!-- XÓA TỪ -->
+          <button id="btnDeleteCurrentWord" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" title="Xóa từ vựng này">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khu vực Flashcard 3D chính -->
+      <div class="w-full max-w-2xl mx-auto h-[420px] perspective-1000 group">
+        <div id="flashcard" class="relative w-full h-full preserve-3d transition-transform duration-500 cursor-pointer rounded-3xl shadow-xl border border-indigo-100">
+          
+          <!-- Mặt trước (Front) -->
+          <div class="absolute inset-0 w-full h-full backface-hidden bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl p-8 flex flex-col justify-between overflow-hidden">
+            <!-- Họa tiết nền sang trọng -->
+            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/5 blur-xl"></div>
+            <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-white/5 blur-xl"></div>
+            
+            <div class="flex justify-between items-start z-10">
+              <span class="px-3.5 py-1 text-xs font-bold uppercase tracking-widest bg-white/10 backdrop-blur-md rounded-full border border-white/10" id="cardIndex">CARD #1</span>
+              <span class="text-xs font-medium text-indigo-200">Bấm vào thẻ để lật xem định nghĩa</span>
+            </div>
+
+            <div class="text-center my-auto z-10">
+              <h2 id="cardWord" class="text-4xl sm:text-5xl font-black tracking-tight mb-3">Accumulate</h2>
+              <div class="flex justify-center items-center gap-2 flex-wrap">
+                <span id="cardPart" class="text-xs font-extrabold uppercase bg-white text-indigo-600 px-3 py-1 rounded-md shadow">v</span>
+                <span id="cardPron" class="text-lg font-medium text-indigo-100">/əˈkjuːmjəleɪt/</span>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center z-10 text-xs text-indigo-200 border-t border-white/10 pt-4">
+              <div class="flex items-center gap-1">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                <span>Gợi ý: Nhấn phím SPACE để lật thẻ</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <i data-lucide="rotate-3d" class="w-4 h-4 animate-spin-slow"></i>
+                <span class="font-bold">LẬT THẺ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mặt sau (Back) -->
+          <div class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 bg-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between border-2 border-indigo-600 overflow-y-auto">
+            
+            <!-- Phần đầu mặt sau -->
+            <div>
+              <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md" id="cardBackPart">v</span>
+                  <span class="text-sm font-semibold text-slate-500" id="cardBackWord">accumulate</span>
+                </div>
+                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">ĐỊNH NGHĨA & VÍ DỤ</span>
+              </div>
+
+              <!-- Định nghĩa -->
+              <div class="mb-4">
+                <span class="block text-xs font-bold uppercase text-slate-400 mb-1">Nghĩa tiếng Việt</span>
+                <p id="cardDefinition" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">Tích lũy, gom góp, dồn lại.</p>
+              </div>
+
+              <!-- Ví dụ -->
+              <div class="mb-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                <span class="block text-xs font-bold uppercase text-slate-400 mb-1">Ví dụ minh họa</span>
+                <p id="cardExampleEn" class="text-sm sm:text-base font-semibold text-indigo-900 leading-relaxed italic mb-1">"As you work on more projects, you will accumulate valuable experience."</p>
+                <p id="cardExampleVi" class="text-xs sm:text-sm font-medium text-slate-500">Khi bạn làm việc trong nhiều dự án hơn, bạn sẽ tích lũy được những kinh nghiệm quý báu.</p>
+              </div>
+
+              <!-- Đồng nghĩa / Trái nghĩa -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+                  <span class="block text-xs font-bold text-emerald-600 mb-1 flex items-center gap-1">
+                    <i data-lucide="arrow-up-right" class="w-3 h-3"></i> ĐỒNG NGHĨA
+                  </span>
+                  <p id="cardSynonyms" class="text-xs font-medium text-emerald-800 leading-relaxed">Gather, collect, amass, build up</p>
+                </div>
+                <div class="bg-rose-50/50 p-3 rounded-xl border border-rose-100">
+                  <span class="block text-xs font-bold text-rose-600 mb-1 flex items-center gap-1">
+                    <i data-lucide="arrow-down-left" class="w-3 h-3"></i> TRÁI NGHĨA
+                  </span>
+                  <p id="cardAntonyms" class="text-xs font-medium text-rose-800 leading-relaxed">Disperse, scatter, spend, squander</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer lật -->
+            <div class="flex justify-between items-center text-xs text-slate-400 border-t border-slate-100 pt-3 mt-4">
+              <span>Bấm vào thẻ một lần nữa để quay lại</span>
+              <div class="flex items-center gap-1 text-indigo-600 font-bold">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <button id="btnMarkLearned" class="hover:underline">Đã thuộc từ này</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Điều khiển chuyển trang / Quay Thẻ -->
+      <div class="flex items-center justify-center gap-4">
+        <button id="btnPrev" class="w-12 h-12 flex items-center justify-center bg-white border border-slate-200 hover:border-indigo-600 hover:text-indigo-600 rounded-full transition-all duration-200 shadow-sm">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <span class="text-sm font-bold text-slate-500" id="cardNumbering">1 / 72</span>
+        <button id="btnNext" class="w-12 h-12 flex items-center justify-center bg-white border border-slate-200 hover:border-indigo-600 hover:text-indigo-600 rounded-full transition-all duration-200 shadow-sm">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Trợ lý học tập AI ✨ -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6 max-w-2xl mx-auto w-full">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="p-1.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </span>
+            <h3 class="font-extrabold text-slate-900 text-base">Trợ Lý Học Tập ✨ AI Smart</h3>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">Powered by Gemini 2.5</span>
+        </div>
+
+        <!-- Các nút chức năng AI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <button id="btnAiStory" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm rounded-xl transition-all border border-indigo-100 shadow-sm">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>✨ Tạo Câu Chuyện</span>
+          </button>
+          <div class="relative">
+            <button id="btnAiSentence" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-sm rounded-xl transition-all border border-purple-100 shadow-sm">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+              <span>✨ Đặt Câu Mới</span>
+            </button>
+            <select id="selectTopic" class="absolute right-2 top-2 bg-transparent text-xs font-bold text-purple-600 border-none outline-none cursor-pointer">
+              <option value="Công nghệ">Tech</option>
+              <option value="Kinh tế">Biz</option>
+              <option value="Giao tiếp">Daily</option>
+              <option value="Học thuật">Academic</option>
+            </select>
+          </div>
+          <button id="btnAiExplain" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold text-sm rounded-xl transition-all border border-violet-100 shadow-sm">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>✨ Giải Thích AI</span>
+          </button>
+        </div>
+
+        <!-- Khung hiển thị kết quả AI -->
+        <div id="aiOutputContainer" class="bg-slate-50 border border-slate-200/60 rounded-2xl p-4 min-h-[100px] flex flex-col justify-center relative transition-all duration-300">
+          <!-- Trạng thái trống mặc định -->
+          <div id="aiPlaceholder" class="text-center py-6 text-slate-400">
+            <i data-lucide="bot" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+            <p class="text-xs font-semibold">Chọn một tính năng AI phía trên để mở rộng kiến thức cho từ <span id="aiTargetWord" class="text-indigo-600 font-bold">Accumulate</span></p>
+          </div>
+
+          <!-- Trạng thái Loading -->
+          <div id="aiLoader" class="hidden text-center py-8">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+            <p class="text-xs font-bold text-indigo-600 tracking-wide">Trợ lý ✨ AI đang suy nghĩ và biên soạn dữ liệu...</p>
+          </div>
+
+          <!-- Trạng thái Kết quả -->
+          <div id="aiContent" class="hidden text-sm text-slate-700 leading-relaxed space-y-3">
+            <!-- Nội dung do Gemini sinh ra sẽ render tại đây -->
+          </div>
+
+          <!-- Trạng thái Lỗi -->
+          <div id="aiError" class="hidden text-center py-6 text-rose-600">
+            <i data-lucide="alert-triangle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p class="text-xs font-bold" id="aiErrorMsg">Đã xảy ra lỗi khi kết nối với AI.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- POP-UP MODAL DANH SÁCH TỪ VỰNG ĐẦY ĐỦ -->
+  <div id="wordListModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-6 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+            <i data-lucide="list" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" id="modalTitle">Danh Sách Từ Vựng</h3>
+            <p class="text-xs text-slate-400 font-medium" id="modalSubtitle">Đang hiển thị toàn bộ danh sách</p>
+          </div>
+        </div>
+        <button id="btnCloseModal" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <!-- Lọc tìm kiếm bên trong Pop-up -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-100">
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input 
+            type="text" 
+            id="modalSearchInput" 
+            placeholder="Lọc nhanh từ vựng trong danh sách này..." 
+            class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl outline-none focus:border-indigo-500 transition-all"
+          >
+        </div>
+      </div>
+
+      <!-- Modal Body - Danh sách từ cuộn tràn -->
+      <div id="modalWordList" class="flex-1 overflow-y-auto p-6 space-y-2 max-h-[45vh]">
+        <!-- Danh sách từ chi tiết do JS render -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-100 text-center text-xs text-slate-400 font-medium">
+        Chọn một từ để chuyển nhanh và tiếp tục học bằng thẻ Flashcard 3D
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP THÊM / SỬA TỪ VỰNG MỚI (WORD FORM MODAL) -->
+  <div id="wordFormModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 relative animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Loading Overlay khi AI đang tự động điền thông tin -->
+      <div id="formAiLoader" class="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-3xl z-50 flex flex-col items-center justify-center p-6 hidden">
+        <div class="relative mb-4">
+          <div class="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+          <div class="absolute inset-0 flex items-center justify-center text-indigo-600">
+            <i data-lucide="sparkles" class="w-6 h-6 animate-pulse"></i>
+          </div>
+        </div>
+        <h4 class="text-base font-extrabold text-slate-900 mb-1">AI đang phân tích và dịch thuật...</h4>
+        <p class="text-xs text-slate-500 text-center max-w-xs leading-relaxed">Gemini đang tìm loại từ, phiên âm IPA, dịch nghĩa chuẩn xác, tự động đặt câu ví dụ và tìm từ đồng nghĩa/trái nghĩa cho bạn.</p>
+      </div>
+
+      <!-- Form Header -->
+      <div class="flex items-center justify-between p-6 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+            <i data-lucide="edit-3" class="w-5 h-5" id="formIcon"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900" id="formModalTitle">Thêm Từ Vựng Mới</h3>
+            <p class="text-xs text-slate-400 font-medium">Cập nhật nội dung trực tiếp vào bộ từ điển</p>
+          </div>
+        </div>
+        <button id="btnCloseFormModal" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Form Content -->
+      <form id="wordForm" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <input type="hidden" id="formActionType" value="ADD"> <!-- 'ADD' hoặc 'EDIT' -->
+        <input type="hidden" id="formEditOriginalWord" value="">
+
+        <!-- Gợi ý thông minh cho người học -->
+        <div class="bg-indigo-50 border border-indigo-100/80 rounded-2xl p-4 flex gap-3 items-start mb-2">
+          <span class="p-1 bg-indigo-100 text-indigo-600 rounded-lg shrink-0 mt-0.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+          <div class="text-xs leading-relaxed">
+            <p class="font-extrabold text-indigo-900 mb-0.5">Học tập thông minh cùng Trợ lý AI!</p>
+            <p class="text-indigo-700/90 font-semibold">Bạn chỉ cần nhập <strong class="text-indigo-900">Từ Vựng</strong> duy nhất, sau đó nhấn nút <strong class="text-indigo-900">"Tự động điền"</strong>. AI sẽ lo liệu tất cả các phần học thuật phức tạp còn lại!</p>
+          </div>
+        </div>
+
+        <!-- GIẢI QUYẾT LỖI TRÙNG LÊN NHAU: Định dạng lại Grid và cấu trúc flex linh hoạt tránh bị rớt dòng và đè lên Loại Từ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Từ Vựng <span class="text-rose-500">*</span></label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="inputWord" required placeholder="Ví dụ: Innovate" class="w-full sm:flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all font-bold text-slate-800">
+              <!-- Nút tự động điền nhanh -->
+              <button 
+                type="button" 
+                id="btnAiAutofill" 
+                class="w-full sm:w-auto px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 hover:border-indigo-200 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs font-bold shadow-sm whitespace-nowrap"
+                title="Sử dụng AI tự động dịch nghĩa và điền thông tin"
+              >
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Tự điền ✨</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1 flex items-center">Loại Từ (Part of speech)</label>
+            <!-- Thêm lớp w-full và căn chỉnh kích thước tương đương với ô Từ Vựng -->
+            <input type="text" id="inputPart" placeholder="Ví dụ: v, n, adj, phr..." class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all text-slate-800">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Phiên Âm (IPA)</label>
+            <input type="text" id="inputPron" placeholder="Ví dụ: /ˈɪnəveɪt/" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Định Nghĩa Tiếng Việt</label>
+            <input type="text" id="inputDef" placeholder="Ví dụ: Đổi mới, cách tân." class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Ví Dụ Tiếng Anh</label>
+          <textarea id="inputExEn" rows="2" placeholder="Ví dụ: We must innovate to stay ahead of the competition." class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Dịch Nghĩa Ví Dụ</label>
+          <textarea id="inputExVi" rows="2" placeholder="Ví dụ: Chúng ta phải đổi mới để luôn dẫn đầu cuộc cạnh tranh." class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Từ Đồng Nghĩa</label>
+            <input type="text" id="inputSyn" placeholder="Từ đồng nghĩa cách nhau bằng dấu phẩy" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Từ Trái Nghĩa</label>
+            <input type="text" id="inputAnt" placeholder="Từ trái nghĩa cách nhau bằng dấu phẩy" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-indigo-500 transition-all">
+          </div>
+        </div>
+      </form>
+
+      <!-- Form Footer -->
+      <div class="p-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-3 rounded-b-3xl">
+        <button id="btnCancelForm" type="button" class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors">Hủy Bỏ</button>
+        <button id="btnSaveWord" type="button" class="px-6 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition-all">Lưu Từ Vựng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP CONFIRM DELETE MODAL -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center animate-in fade-in zoom-in-95 duration-200">
+      <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Xóa từ vựng này?</h3>
+      <p class="text-sm text-slate-500 leading-relaxed mb-6">Bạn có chắc chắn muốn xóa từ <span id="deleteWordName" class="font-bold text-slate-900">...</span> khỏi kho từ điển? Thao tác này không thể hoàn tác.</p>
+      
+      <div class="flex gap-3">
+        <button id="btnCancelDelete" class="flex-1 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 rounded-xl transition-all">Hủy</button>
+        <button id="btnConfirmDelete" class="flex-1 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md transition-all">Đồng ý xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DỮ LIỆU GỐC 88 TỪ VỰNG A-Z (ĐÃ ĐƯỢC CẬP NHẬT THÊM 16 TỪ MỚI CHUYÊN NGÀNH)
+    const defaultWords = [
+      {
+        word: "Accumulate",
+        part: "v",
+        pron: "/əˈkjuːmjəleɪt/",
+        def: "Tích lũy, gom góp, dồn lại.",
+        ex_en: "As you work on more projects, you will accumulate valuable experience.",
+        ex_vi: "Khi bạn làm việc trong nhiều dự án hơn, bạn sẽ tích lũy được những kinh nghiệm quý báu.",
+        syn: "Gather, collect, amass, build up",
+        ant: "Disperse, scatter, spend, squander"
+      },
+      {
+        word: "Accurate",
+        part: "adj",
+        pron: "/ˈækjərət/",
+        def: "Chính xác, xác đáng, không có lỗi.",
+        ex_en: "We need an accurate estimate of the total cost before submitting the bid.",
+        ex_vi: "Chúng ta cần một bảng ước tính chính xác về tổng chi phí trước khi nộp hồ sơ thầu.",
+        syn: "Precise, correct, exact, flawless",
+        ant: "Inaccurate, incorrect, wrong, faulty"
+      },
+      {
+        word: "Aesthetics",
+        part: "n",
+        pron: "/iːsˈθetɪks/",
+        def: "Thẩm mỹ, mỹ học.",
+        ex_en: "The architect focused on both structural safety and modern aesthetics.",
+        ex_vi: "Kiến trúc sư tập trung vào cả sự an toàn cấu trúc lẫn tính thẩm mỹ hiện đại.",
+        syn: "Artistry, beauty, style",
+        ant: "Ugliness, unattractiveness"
+      },
+      {
+        word: "Aggressive",
+        part: "adj",
+        pron: "/əˈɡresɪv/",
+        def: "Hung hăng, hiếu thắng; (nghĩa tích cực trong công việc) xông xáo, quyết liệt.",
+        ex_en: "The company launched an aggressive marketing campaign to win the market share.",
+        ex_vi: "Công ty đã tung ra một chiến dịch tiếp thị quyết liệt để giành thị phần.",
+        syn: "Assertive, forceful, hostile, combative",
+        ant: "Passive, peaceful, timid, gentle"
+      },
+      {
+        word: "Attempt",
+        part: "n/v",
+        pron: "/əˈtempt/",
+        def: "Sự cố gắng, nỗ lực; cố gắng làm gì đó.",
+        ex_en: "They will attempt to finish the construction ahead of schedule.",
+        ex_vi: "Họ sẽ cố gắng hoàn thành công trình trước thời hạn.",
+        syn: "Try, endeavor, effort, strive",
+        ant: "Abandon, give up, neglect"
+      },
+      {
+        word: "Beam",
+        part: "n",
+        pron: "/biːm/",
+        def: "Tia sáng, chùm sáng; thanh xà, rầm (trong xây dựng).",
+        ex_en: "The concrete beams support the entire weight of the roof.",
+        ex_vi: "Các dầm bê tông đỡ toàn bộ trọng lượng của mái nhà.",
+        syn: "Girder, support, ray, shaft",
+        ant: "None"
+      },
+      {
+        word: "Buffs",
+        part: "n",
+        pron: "/bʌfs/",
+        def: "Những người am hiểu và đam mê một lĩnh vực nào đó.",
+        ex_en: "History buffs will love visiting this ancient temple.",
+        ex_vi: "Những người đam mê lịch sử sẽ rất thích ghé thăm ngôi đền cổ kính này.",
+        syn: "Enthusiasts, experts, fans, aficionado",
+        ant: "Amateurs, ignoramuses"
+      },
+      {
+        word: "Clerk",
+        part: "n",
+        pron: "/klɜːrk/",
+        def: "Nhân viên bán hàng, thư ký, công chức văn phòng.",
+        ex_en: "The accounting clerk is checking the financial invoices.",
+        ex_vi: "Nhân viên kế toán đang kiểm tra các hóa đơn tài chính.",
+        syn: "Assistant, secretary, office worker",
+        ant: "Boss, manager, employer"
+      },
+      {
+        word: "Combative",
+        part: "adj",
+        pron: "/kəmˈbætɪv/",
+        def: "Hiếu chiến, sẵn sàng tranh cãi hoặc chiến đấu.",
+        ex_en: "He became combative when his design proposal was questioned.",
+        ex_vi: "Anh ấy trở nên hiếu chiến khi đề xuất thiết kế của mình bị chất vấn.",
+        syn: "Aggressive, argumentative, belligerent",
+        ant: "Peaceful, cooperative, agreeable"
+      },
+      {
+        word: "Commercial",
+        part: "adj",
+        pron: "/kəˈmɜː.ʃəl/",
+        def: "Thương mại, thuộc về thương mại.",
+        ex_en: "The company decided to launch a new commercial product this year.",
+        ex_vi: "Công ty quyết định tung ra một sản phẩm thương mại mới trong năm nay.",
+        syn: "Business, mercantile, trading",
+        ant: "Noncommercial, domestic"
+      },
+      {
+        word: "Compact",
+        part: "adj",
+        pron: "/ˈbætɪv/",
+        def: "Nhỏ gọn, kết cấu chặt chẽ.",
+        ex_en: "This compact air purifier is perfect for small bedrooms.",
+        ex_vi: "Chiếc máy lọc không khí nhỏ gọn này hoàn hảo cho các phòng ngủ nhỏ.",
+        syn: "Small, dense, condensed, pocket-sized",
+        ant: "Large, bulky, loose, spacious"
+      },
+      {
+        word: "Complacent",
+        part: "adj",
+        pron: "/kəmˈpleɪsnt/",
+        def: "Tự mãn, hài lòng với bản thân (thường dẫn đến chủ quan).",
+        ex_en: "We cannot afford to be complacent about our quality control.",
+        ex_vi: "Chúng ta không thể chủ quan tự mãn về việc kiểm soát chất lượng của mình.",
+        syn: "Self-satisfied, smug, unconcerned",
+        ant: "Humble, anxious, dissatisfied, proactive"
+      },
+      {
+        word: "Conform",
+        part: "v",
+        pron: "/kənˈfɔːrm/",
+        def: "Tuân thủ, làm cho phù hợp với quy định/tiêu chuẩn.",
+        ex_en: "All building designs must conform to local safety regulations.",
+        ex_vi: "Tất cả thiết kế tòa nhà phải tuân thủ các quy định an toàn của địa phương.",
+        syn: "Comply, obey, follow, adapt",
+        ant: "Rebel, disobey, violate, defy"
+      },
+      {
+        word: "Cost of production",
+        part: "n.phr",
+        pron: "/kɒst əv prəˈdʌk.ʃən/",
+        def: "Chi phí sản xuất.",
+        ex_en: "Lowering the cost of production is vital for increasing profits.",
+        ex_vi: "Hạ thấp chi phí sản xuất là điều sống còn để tăng lợi nhuận.",
+        syn: "Manufacturing cost, production expense",
+        ant: "Selling price, retail price"
+      },
+      {
+        word: "Counseling",
+        part: "n",
+        pron: "/ˈkaʊnsəlɪŋ/",
+        def: "Công việc tư vấn, lời khuyên (tâm lý, nghề nghiệp).",
+        ex_en: "The company offers career counseling for all employees.",
+        ex_vi: "Công ty cung cấp dịch vụ tư vấn nghề nghiệp cho tất cả nhân viên.",
+        syn: "Advice, guidance, therapy, consultation",
+        ant: "Misdirection, neglect"
+      },
+      {
+        word: "Coverage",
+        part: "n",
+        pron: "/ˈkʌvərɪdʒ/",
+        def: "Việc đưa tin (báo chí); diện bao phủ, phạm vi bảo hiểm.",
+        ex_en: "The insurance policy provides full coverage for property damage.",
+        ex_vi: "Chính sách bảo hiểm cung cấp phạm vi bảo hộ toàn diện cho các thiệt hại về tài sản.",
+        syn: "Protection, reporting, insurance, scope",
+        ant: "Exclusion, gap, limitation"
+      },
+      {
+        word: "Cutting-edge",
+        part: "adj",
+        pron: "/ˌkʌtɪŋ ˈedʒ/",
+        def: "Tiên tiến, hiện đại nhất.",
+        ex_en: "The factory is equipped with cutting-edge technology.",
+        ex_vi: "Nhà máy được trang bị công nghệ tiên tiến nhất.",
+        syn: "State-of-the-art, advanced, innovative, modern",
+        ant: "Outdated, obsolete, old-fashioned"
+      },
+      {
+        word: "Deferred",
+        part: "adj",
+        pron: "/dɪˈfɜːrd/",
+        def: "Trì hoãn, hoãn lại (thanh toán, nghĩa vụ).",
+        ex_en: "The board decided on a deferred payment plan for the contractor.",
+        ex_vi: "Ban giám đốc đã quyết định một kế hoạch hoãn thanh toán cho nhà thầu.",
+        syn: "Postponed, delayed, put off",
+        ant: "Immediate, advance, urgent"
+      },
+      {
+        word: "Dinnerware",
+        part: "n",
+        pron: "/ˈdɪnərwer/",
+        def: "Bộ đồ ăn (đĩa, bát, tô phục vụ bữa ăn).",
+        ex_en: "They bought a set of ceramic dinnerware for the new house.",
+        ex_vi: "Họ đã mua một bộ đồ ăn bằng gốm cho ngôi nhà mới.",
+        syn: "Tableware, dishes, plates",
+        ant: "None"
+      },
+      {
+        word: "Economic Opportunities",
+        part: "n.phr",
+        pron: "/ˌiːkəˈnɒmɪk ˌɒpəˈtjuːnətiz/",
+        def: "Các cơ hội kinh tế.",
+        ex_en: "Opening a new industrial zone creates many economic opportunities for the local community.",
+        ex_vi: "Việc mở một khu công nghiệp mới tạo ra many economic opportunities cho cộng đồng địa phương.",
+        syn: "Financial prospects, business opportunities",
+        ant: "Economic decline, financial risks"
+      },
+      {
+        word: "Election",
+        part: "n",
+        pron: "/xl/",
+        def: "Cuộc bầu cử.",
+        ex_en: "The trade union election will take place next Tuesday.",
+        ex_vi: "Cuộc bầu cử công đoàn sẽ diễn ra vào thứ Ba tới.",
+        syn: "Vote, poll, selection",
+        ant: "Appointment, nomination"
+      },
+      {
+        word: "Eligible",
+        part: "adj",
+        pron: "/ˈelɪdʒəbl/",
+        def: "Đủ điều kiện, đủ tư cách.",
+        ex_en: "Only experienced sub-contractors are eligible for this project.",
+        ex_vi: "Chỉ những nhà thầu phụ có kinh nghiệm mới đủ điều kiện cho dự án này.",
+        syn: "Qualified, entitled, suitable, acceptable",
+        ant: "Ineligible, unqualified, unfit"
+      },
+      {
+        word: "Emphasizing",
+        part: "v-ing",
+        pron: "/ˈemfəsaɪzɪŋ/",
+        def: "Nhấn mạnh, làm nổi bật.",
+        ex_en: "The manager wrote a report emphasizing the importance of workplace safety.",
+        ex_vi: "Người quản lý đã viết một báo cáo nhấn mạnh tầm quan trọng của an toàn lao động.",
+        syn: "Highlighting, stressing, underlining",
+        ant: "Understating, ignoring, downplaying"
+      },
+      {
+        word: "Eventual",
+        part: "adj",
+        pron: "/xl/",
+        def: "Cuối cùng, rốt cuộc (kết quả sau một quá trình).",
+        ex_en: "Hard work led to their eventual success in winning the contract.",
+        ex_vi: "Sự chăm chỉ đã dẫn đến thành công cuối cùng của họ trong việc giành được hợp đồng.",
+        syn: "Final, ultimate, concluding",
+        ant: "Immediate, initial, starting"
+      },
+      {
+        word: "Execution",
+        part: "n",
+        pron: "/ˌeksɪˈkjuːʃn/",
+        def: "Sự thi hành, sự thực hiện, quá trình triển khai.",
+        ex_en: "The execution of the project must follow the approved drawings closely.",
+        ex_vi: "Việc triển khai dự án phải theo sát các bản vẽ đã được phê duyệt.",
+        syn: "Implementation, performance, completion",
+        ant: "Failure, suspension, abandonment"
+      },
+      {
+        word: "Extensive",
+        part: "adj",
+        pron: "/xl/",
+        def: "Rộng rãi, bao phủ diện tích lớn hoặc quy mô lớn.",
+        ex_en: "The house has an extensive garden.",
+        ex_vi: "Ngôi nhà có một khu vườn rất rộng lớn.",
+        syn: "Broad, vast, widespread, comprehensive",
+        ant: "Limited, narrow, small, restricted"
+      },
+      {
+        word: "Facilitates",
+        part: "v",
+        pron: "/fəˈsɪlɪteɪts/",
+        def: "Tạo điều kiện thuận lợi, làm cho dễ dàng hơn.",
+        ex_en: "Modern software facilitates communication between team members.",
+        ex_vi: "Phần mềm hiện đại tạo điều kiện thuận lợi cho việc giao tiếp giữa các thành viên trong đội ngũ.",
+        syn: "Eases, assists, helps, promotes",
+        ant: "Hinders, blocks, impedes, obstructs"
+      },
+      {
+        word: "Generous",
+        part: "adj",
+        pron: "/ˈdʒenərəs/",
+        def: "Rộng lượng, hào phóng, rộng rãi.",
+        ex_en: "The client offered a generous budget for the office renovation.",
+        ex_vi: "Khách hàng đã đưa ra một mức ngân sách rộng rãi cho việc cải tạo văn phòng.",
+        syn: "Liberal, lavish, kind, abundant",
+        ant: "Stingy, mean, limited, meager"
+      },
+      {
+        word: "GNP (Gross National Product)",
+        part: "n",
+        pron: "/ˌdʒiː.enˈpiː/",
+        def: "Tổng sản lượng quốc gia.",
+        ex_en: "The country's GNP has increased by 3% in the last quarter.",
+        ex_vi: "GNP của quốc gia đã tăng 3% trong quý vừa qua.",
+        syn: "Gross national output",
+        ant: "GDP (Gross Domestic Product)"
+      },
+      {
+        word: "Goods",
+        part: "n",
+        pron: "/ɡʊdz/",
+        def: "Hàng hóa, sản phẩm thương mại.",
+        ex_en: "The store sells high-quality domestic and imported goods.",
+        ex_vi: "Cửa hàng bán hàng hóa trong nước và nhập khẩu chất lượng cao.",
+        syn: "Merchandise, products, commodities",
+        ant: "Services"
+      },
+      {
+        word: "Grants",
+        part: "n/v",
+        pron: "/ɡrænts/",
+        def: "Khoản trợ cấp, tài trợ; ban cho, cấp cho.",
+        ex_en: "The government grants financial support to green energy projects.",
+        ex_vi: "Chính phủ cấp hỗ trợ tài chính cho các dắt năng lượng xanh.",
+        syn: "Subsidies, funding, allows, awards",
+        ant: "Denies, refuses, takes away"
+      },
+      {
+        word: "Harsh",
+        part: "adj",
+        pron: "/hɑːrʃ/",
+        def: "Khắc nghiệt, thô ráp, gay gắt.",
+        ex_en: "The equipment must withstand harsh weather conditions on site.",
+        ex_vi: "Thiết bị phải chịu được các điều kiện thời tiết khắc nghiệt trên công trường.",
+        syn: "Severe, cruel, rough, tough",
+        ant: "Mild, gentle, soft, kind"
+      },
+      {
+        word: "Hospice",
+        part: "n",
+        pron: "/ˈhɒspɪs/",
+        def: "Bệnh viện hoặc dịch vụ điều dưỡng, chăm sóc giảm nhẹ.",
+        ex_en: "She volunteered to help patients at a local hospice.",
+        ex_vi: "Cô ấy tình nguyện giúp đỡ các bệnh nhân tại một viện điều dưỡng địa phương.",
+        syn: "Nursing home, clinic, shelter",
+        ant: "None"
+      },
+      {
+        word: "Hygienic",
+        part: "adj",
+        pron: "/haɪˈdʒiːnɪk/",
+        def: "Hợp vệ sinh, sạch sẽ phòng bệnh.",
+        ex_en: "Food processing plants must maintain strictly hygienic conditions.",
+        ex_vi: "Các nhà máy chế biến thực phẩm phải duy trì các điều kiện cực kỳ hợp vệ sinh.",
+        syn: "Sanitary, clean, sterile, pure",
+        ant: "Unsanitary, dirty, unhygienic, polluted"
+      },
+      {
+        word: "Illustrate",
+        part: "v",
+        pron: "/ˈɪləstreɪt/",
+        def: "Minh họa, làm rõ ý bằng hình ảnh hoặc ví dụ.",
+        ex_en: "Please use a diagram to illustrate the water supply system.",
+        ex_vi: "Vui lòng sử dụng sơ đồ để minh họa cho hệ thống cấp nước.",
+        syn: "Demonstrate, show, explain, clarify",
+        ant: "Confuse, obscure, hide"
+      },
+      {
+        word: "Improper",
+        part: "adj",
+        pron: "/xl/",
+        def: "Không phù hợp, không đúng mực, sai quy cách.",
+        ex_en: "Improper installation of electrical wires can cause a fire.",
+        ex_vi: "Việc lắp đặt dây điện sai quy cách có thể gây ra hỏa hoạn.",
+        syn: "Inappropriate, incorrect, wrong, unsuitable",
+        ant: "Proper, correct, appropriate, suitable"
+      },
+      {
+        word: "Index",
+        part: "n",
+        pron: "/ˈɪn.deks/",
+        def: "Chỉ số, bảng mục lục.",
+        ex_en: "The consumer price index rises as inflation increases.",
+        ex_vi: "Chỉ số giá tiêu dùng tăng khi lạm phát tăng.",
+        syn: "Indicator, marker, pointer",
+        ant: "None"
+      },
+      {
+        word: "Infrastructure",
+        part: "n",
+        pron: "/ˈɪnfrəstrʌktʃər/",
+        def: "Cơ sở hạ tầng.",
+        ex_en: "The city is investing heavily in transport infrastructure.",
+        ex_vi: "Thành phố đang đầu tư mạnh mẽ vào cơ sở hạ tầng giao thông.",
+        syn: "Base, foundation, framework, groundwork",
+        ant: "Superstructure"
+      },
+      {
+        word: "Integrated",
+        part: "adj",
+        pron: "/ˈɪntɪɡreɪtɪd/",
+        def: "Tích hợp, hòa nhập, hợp nhất.",
+        ex_en: "We need an integrated system to manage bidding documents and costs.",
+        ex_vi: "Chúng ta cần một hệ thống tích hợp để quản lý hồ sơ thầu và chi phí.",
+        syn: "Combined, united, incorporated, merged",
+        ant: "Separated, divided, isolated"
+      },
+      {
+        word: "Invoice",
+        part: "n/v",
+        pron: "/ˈɪn.vɔɪs/",
+        def: "Hóa đơn danh mục hàng hóa / Gửi hóa đơn.",
+        ex_en: "Please send us the invoice for the raw materials purchased.",
+        ex_vi: "Vui lòng gửi cho chúng tôi hóa đơn cho các nguyên liệu thô đã mua.",
+        syn: "Bill, statement, check",
+        ant: "None"
+      },
+      {
+        word: "Leaky faucet",
+        part: "n.phr",
+        pron: "/ˈliːki ˈfɔːsɪt/",
+        def: "Vòi nước bị rò rỉ.",
+        ex_en: "Fix the leaky faucet to avoid wasting water.",
+        ex_vi: "Hãy sửa cái vòi nước bị rò rỉ để tránh lãng phí nước.",
+        syn: "Dripping tap",
+        ant: "Sealed faucet"
+      },
+      {
+        word: "Literacy",
+        part: "n",
+        pron: "/ˈlɪtərəsi/",
+        def: "Sự biết chữ, trình độ học vấn.",
+        ex_en: "Computer literacy is an essential skill for office workers today.",
+        ex_vi: "Sự thành thạo máy tính là một kỹ năng thiết yếu đối với nhân viên văn phòng ngày nay.",
+        syn: "Education, knowledge, proficiency",
+        ant: "Illiteracy, ignorance"
+      },
+      {
+        word: "Local Ecology—Economic",
+        part: "n.phr",
+        pron: "/ˈloʊkl iˈkɑːlədʒi — ˌiːkəˈnɑːmɪk/",
+        def: "Sinh thái địa phương — Kinh tế.",
+        ex_en: "The report assesses the relationship between Local Ecology—Economic growth.",
+        ex_vi: "Báo cáo đánh giá mối quan hệ giữa sinh thái địa phương và tăng trưởng kinh tế.",
+        syn: "Environmental-economic framework",
+        ant: "None"
+      },
+      {
+        word: "Manuals",
+        part: "n",
+        pron: "/ˈmænjuəlz/",
+        def: "Sách hướng dẫn sử dụng.",
+        ex_en: "Technical manuals are provided inside the equipment box.",
+        ex_vi: "Sách hướng dẫn kỹ thuật được cung cấp bên trong hộp thiết bị.",
+        syn: "Guidebooks, instructions, handbooks",
+        ant: "None"
+      },
+      {
+        word: "Mass production",
+        part: "n.phr",
+        pron: "/ˌmæs prəˈdʌk.ʃən/",
+        def: "Sản xuất hàng loạt.",
+        ex_en: "Automobile manufacturing relies heavily on mass production to lower costs.",
+        ex_vi: "Sản xuất ô tô phụ thuộc rất nhiều vào sản xuất hàng loạt để giảm chi phí.",
+        syn: "Large-scale manufacturing, assembly-line production",
+        ant: "Handcrafting, custom production"
+      },
+      {
+        word: "Monstrous",
+        part: "adj",
+        pron: "/ˈmɒnstrəs/",
+        def: "Kỳ quái, khổng lồ (thường mang nghĩa tiêu cực).",
+        ex_en: "The cost of the project has grown into a monstrous amount.",
+        ex_vi: "Chi phí của dự án đã tăng lên một con số khổng lồ.",
+        syn: "Huge, gigantic, horrible, hideous",
+        ant: "Tiny, small, beautiful, pleasant"
+      },
+      {
+        word: "Municipalities",
+        part: "n",
+        pron: "/mjuːˌnɪsɪˈpælətiz/",
+        def: "Các đô thị, thành phố tự trị.",
+        ex_en: "Several municipalities have agreed to build the collective waste treatment system.",
+        ex_vi: "Một vài đô thị đã đồng ý xây dựng hệ thống xử lý rác thải tập trung.",
+        syn: "Cities, towns, local authorities",
+        ant: "Suburbs, countryside"
+      },
+      {
+        word: "Occupancy ovens",
+        part: "n.phr",
+        pron: "/ˈɑːkjəpənsi ˈʌvənz/",
+        def: "Lò nướng công nghiệp điều chỉnh theo mật độ sử dụng.",
+        ex_en: "Commercial kitchens require high-efficiency occupancy ovens.",
+        ex_vi: "Nhà bếp thương mại yêu cầu các lò nướng công suất lớn, hiệu suất cao.",
+        syn: "Commercial ovens, industrial ovens",
+        ant: "Household ovens"
+      },
+      {
+        word: "Patrons",
+        part: "n",
+        pron: "/ˈpeɪtrənz/",
+        def: "Khách hàng quen, người ủng hộ bảo trợ.",
+        ex_en: "The restaurant offers a special discount for its regular patrons.",
+        ex_vi: "Nhà hàng đưa ra mức chiết khấu đặc biệt cho những khách hàng quen của mình.",
+        syn: "Customers, clients, regular buyers, sponsors",
+        ant: "Strangers, opponents"
+      },
+      {
+        word: "Patterns",
+        part: "n",
+        pron: "/ˈpætərnz/",
+        def: "Kiểu mẫu, họa tiết, quy luật.",
+        ex_en: "We are analyzing weather patterns to plan the construction timeline.",
+        ex_vi: "Chúng tôi đang phân tích các mô hình thời tiết để lên kế hoạch cho tiến độ xây dựng.",
+        syn: "Models, designs, trends, regularities",
+        ant: "Irregularities, chaos"
+      },
+      {
+        word: "Pharmaceuticals",
+        part: "n",
+        pron: "/ˌfɑːrməˈsuːtɪklz/",
+        def: "Dược phẩm, ngành bào chế thuốc.",
+        ex_en: "He works as a designer for cleanrooms in a pharmaceuticals factory.",
+        ex_vi: "Anh ấy làm việc với vai trò thiết kế phòng sạch cho một nhà máy dược phẩm.",
+        syn: "Medications, drugs, medicines",
+        ant: "None"
+      },
+      {
+        word: "Produce",
+        part: "v/n",
+        pron: "/prəˈdʒuːs/",
+        def: "Sản xuất (v); Nông sản, sản vật (n).",
+        ex_en: "The local organic farms produce fresh organic vegetables daily.",
+        ex_vi: "Các trang trại hữu cơ địa phương sản xuất rau hữu cơ tươi mỗi ngày.",
+        syn: "Generate, create, manufacture, harvest",
+        ant: "Destroy, consume"
+      },
+      {
+        word: "Producer",
+        part: "n",
+        pron: "/prəˈdʒuː.sər/",
+        def: "Nhà sản xuất, người chế tạo.",
+        ex_en: "Vietnam is a major producer of coffee and rice globally.",
+        ex_vi: "Việt Nam là nhà sản xuất cà phê và lúa gạo lớn trên toàn cầu.",
+        syn: "Manufacturer, maker, creator",
+        ant: "Consumer, buyer"
+      },
+      {
+        word: "Productivity",
+        part: "n",
+        pron: "/ˌprɒd.ʌkˈtɪv.ə.ti/",
+        def: "Năng suất lao động, hiệu suất.",
+        ex_en: "New technology has greatly improved factory productivity.",
+        ex_vi: "Công nghệ mới đã cải thiện đáng kể năng suất của nhà máy.",
+        syn: "Efficiency, yield, capacity",
+        ant: "Inactivity, unproductiveness"
+      },
+      {
+        word: "Prominent",
+        part: "adj",
+        pron: "/ˈpɒmɪnənt/",
+        def: "Nổi bật, xuất chúng, đáng chú ý.",
+        ex_en: "He plays a prominent role in the project management team.",
+        ex_vi: "Anh ấy đóng một vai trò nổi bật trong đội ngũ quản lý dự án.",
+        syn: "Important, famous, noticeable, outstanding",
+        ant: "Obscure, unknown, insignificant, minor"
+      },
+      {
+        word: "Raw material",
+        part: "n.phr",
+        pron: "/ˌrɔː məˈtɪə.ri.əl/",
+        def: "Nguyên liệu thô.",
+        ex_en: "Wood is the primary raw material used to make paper.",
+        ex_vi: "Gỗ là nguyên liệu thô chính được sử dụng để làm giấy.",
+        syn: "Basic material, crude material",
+        ant: "Finished product"
+      },
+      {
+        word: "Recipient",
+        part: "n",
+        pron: "/rɪˈsɪpiənt/",
+        def: "Người nhận (thư, quà, giải thưởng).",
+        ex_en: "Please double-check the email address of the recipient.",
+        ex_vi: "Vui lòng kiểm tra kỹ lại địa chỉ email của người nhận.",
+        syn: "Receiver, beneficiary, addressee",
+        ant: "Sender, giver, donor"
+      },
+      {
+        word: "Rectify",
+        part: "v",
+        pron: "/ˈrektɪfaɪ/",
+        def: "Sửa sai, hiệu chỉnh, sửa chữa.",
+        ex_en: "We must immediately rectify the errors in the bidding documents.",
+        ex_vi: "Chúng ta phải ngay lập tức khắc phục các sai sót trong hồ sơ thầu.",
+        syn: "Correct, fix, remedy, amend",
+        ant: "Ruin, damage, worsen"
+      },
+      {
+        word: "Redeemed",
+        part: "v-ed/adj",
+        pron: "/rɪˈdiːmd/",
+        def: "Được quy đổi (phiếu mua hàng, điểm thưởng).",
+        ex_en: "The voucher can be redeemed at any store nationwide.",
+        ex_vi: "Phiếu mua hàng có thể được quy đổi tại bất kỳ cửa hàng nào trên toàn quốc.",
+        syn: "Exchanged, converted, claimed",
+        ant: "Forfeited, lost"
+      },
+      {
+        word: "Redundancies",
+        part: "n",
+        pron: "/rɪˈdʌndənsiz/",
+        def: "Sự dư thừa; sự sa thải do thừa nhân công.",
+        ex_en: "Structural redundancies are designed to ensure safety.",
+        ex_vi: "Các phần cấu trúc dự phòng được thiết kế nhằm mục đích đảm bảo an toàn.",
+        syn: "Surpluses, lay-offs, duplications",
+        ant: "Deficiencies, shortages, necessities"
+      },
+      {
+        word: "Reimbursement",
+        part: "n",
+        pron: "/ˌriːɪmˈbɜːrsmənt/",
+        def: "Khoản hoàn trả, bồi hoàn tiền đã ứng.",
+        ex_en: "Submit your travel receipts to get your reimbursement.",
+        ex_vi: "Hãy nộp các hóa đơn đi lại của bạn để nhận khoản hoàn trả.",
+        syn: "Repayment, compensation, refund",
+        ant: "Expense, loss, penalty"
+      },
+      {
+        word: "Repeated drops",
+        part: "n.phr",
+        pron: "/rɪˈpiːtɪd drɑːps/",
+        def: "Việc làm rơi nhiều lần; va chạm liên tiếp.",
+        ex_en: "The phone case protects the device from repeated drops.",
+        ex_vi: "Ốp điện thoại bảo vệ thiết bị khỏi việc bị làm rơi nhiều lần.",
+        syn: "Continuous falling, frequent impacts",
+        ant: "None"
+      },
+      {
+        word: "Rougher",
+        part: "adj",
+        pron: "/ˈrʌfər/",
+        def: "Thô ráp hơn, gồ ghề gập ghềnh hơn.",
+        ex_en: "The surface of this raw concrete is rougher than expected.",
+        ex_vi: "Bề mặt của khối bê tông thô này gồ ghề hơn mong đợi.",
+        syn: "Coarser, bumpier, harsher",
+        ant: "Smoother, softer, gentler"
+      },
+      {
+        word: "Rough handling",
+        part: "n.phr",
+        pron: "/rʌf ˈhændlɪŋ/",
+        def: "Sự vận chuyển, bê vác cẩu thả, thô bạo.",
+        ex_en: "Fragile equipment can be damaged by rough handling during shipping.",
+        ex_vi: "Thiết bị dễ vỡ có thể bị hỏng do quá trình vận chuyển thô bạo/bất cẩn.",
+        syn: "Careless treatment, abuse, mistreatment",
+        ant: "Careful handling, gentle care"
+      },
+      {
+        word: "Scrubbing",
+        part: "n/v",
+        pron: "/ˈskrʌbɪŋ/",
+        def: "Hành động cọ rửa, chà xát mạnh.",
+        ex_en: "The floor needs a thorough scrubbing before we hand over the building.",
+        ex_vi: "Sàn nhà cần được cọ rửa kỹ lưỡng trước khi chúng ta bàn giao tòa nhà.",
+        syn: "Cleaning, scouring, washing, brushing",
+        ant: "Dirtying, polluting"
+      },
+      {
+        word: "Secondary product",
+        part: "n.phr",
+        pron: "/ˈsek.ən.dri ˈprɒd.ʌkt/",
+        def: "Sản phẩm phụ, chế phẩm phụ.",
+        ex_en: "Molasses is a secondary product of sugar cane refining.",
+        ex_vi: "Rỉ mật là một sản phẩm phụ của quá trình tinh luyện đường mía.",
+        syn: "By-product",
+        ant: "Primary product, main product"
+      },
+      {
+        word: "Seek",
+        part: "v",
+        pron: "/siːk/",
+        def: "Tìm kiếm, cố gắng đạt được.",
+        ex_en: "They seek a reliable partner for the new construction package.",
+        ex_vi: "Họ tìm kiếm một đối tác đáng tin cậy cho gói thầu xây dựng mới.",
+        syn: "Search for, look for, pursue, find",
+        ant: "Avoid, ignore, shun, abandon"
+      },
+      {
+        word: "Semi-finished produce",
+        part: "n.phr",
+        pron: "/ˌsem.iˈfɪn.ɪʃt prəˈdʒuːs/",
+        def: "Bán thành phẩm.",
+        ex_en: "The factory exports semi-finished produce to be assembled abroad.",
+        ex_vi: "Nhà máy xuất khẩu bán thành phẩm để lắp ráp ở nước ngoài.",
+        syn: "Intermediate goods, partly finished goods",
+        ant: "Finished goods, end product"
+      },
+      {
+        word: "Seminar / steel",
+        part: "n.phr",
+        pron: "/ˈsemɪnɑːr / stiːl/",
+        def: "Hội thảo về Thép (Chuyên đề xây dựng, kết cấu).",
+        ex_en: "I will attend a technical seminar on high-strength steel structures.",
+        ex_vi: "Tôi sẽ tham dự một buổi hội thảo kỹ thuật về kết cấu thép cường độ cao.",
+        syn: "Steel conference, technical workshop",
+        ant: "None"
+      },
+      {
+        word: "Silverware",
+        part: "n",
+        pron: "/ˈsɪlvərwer/",
+        def: "Bộ đồ ăn bằng bạc hoặc kim loại.",
+        ex_en: "The hotel uses high-quality silverware in the VIP dining room.",
+        ex_vi: "Khách sạn sử dụng bộ đồ ăn bằng kim loại chất lượng cao trong phòng ăn VIP.",
+        syn: "Flatware, cutlery",
+        ant: "None"
+      },
+      {
+        word: "Solitary",
+        part: "adj",
+        pron: "/ˈsɒlɪtri/",
+        def: "Cô độc, một mình, đơn độc.",
+        ex_en: "He enjoys taking a solitary bike ride every Sunday morning.",
+        ex_vi: "Anh ấy thích đạp xe một mình vào mỗi sáng Chủ Nhật.",
+        syn: "Lonely, single, isolated, alone",
+        ant: "Social, accompanied, public, crowded"
+      },
+      {
+        word: "Staple produce",
+        part: "n.phr",
+        pron: "/ˈsteɪ.pəl prəˈdʒuːs/",
+        def: "Sản phẩm chủ lực, sản phẩm chính.",
+        ex_en: "Rice is the staple produce of many Asian agricultural economies.",
+        ex_vi: "Lúa gạo là sản phẩm chính của nhiều nền kinh tế nông nghiệp châu Á.",
+        syn: "Main produce, core product, chief crop",
+        ant: "By-product, secondary product"
+      },
+      {
+        word: "State-of-the-art",
+        part: "adj",
+        pron: "/ˌstate_of_the_art/",
+        def: "Tối tân nhất, hiện đại nhất.",
+        ex_en: "The office building features a state-of-the-art security system.",
+        ex_vi: "Tòa nhà văn phòng sở hữu một hệ thống an ninh tối tân nhất.",
+        syn: "Cutting-edge, advanced, modern, latest",
+        ant: "Outdated, obsolete, primitive"
+      },
+      {
+        word: "Statistics",
+        part: "n",
+        pron: "/stəˈtɪstɪks/",
+        def: "Số liệu thống kê, môn thống kê học.",
+        ex_en: "Statistics show that the construction industry is growing fast this year.",
+        ex_vi: "Số liệu thống kê cho thấy ngành xây dựng đang tăng trưởng nhanh chóng trong năm nay.",
+        syn: "Data, figures, numbers, analytics",
+        ant: "None"
+      },
+      {
+        word: "Sterilized",
+        part: "adj",
+        pron: "/ˈsterəlaɪzd/",
+        def: "Đã được khử trùng, tiệt trùng sạch sẽ.",
+        ex_en: "All surgical tools must be completely sterilized.",
+        ex_vi: "Tất cả dụng cụ phẫu thuật phải được tiệt trùng hoàn toàn.",
+        syn: "Disinfected, purified, clean, antiseptic",
+        ant: "Contaminated, dirty, infected"
+      },
+      {
+        word: "Strenuous",
+        part: "adj",
+        pron: "/ˈstrenjuəs/",
+        def: "Vất vả, tiêu tốn nhiều sức lực.",
+        ex_en: "Carrying heavy construction materials is strenuous work.",
+        ex_vi: "Khuân vác vật liệu xây dựng nặng là một công việc vất vả.",
+        syn: "Arduous, demanding, laborious, tough",
+        ant: "Easy, effort-free, light"
+      },
+      {
+        word: "Surplus",
+        part: "n/adj",
+        pron: "/ˈsɜː.pləs/",
+        def: "Thặng dư, số dư thừa.",
+        ex_en: "The country exported its agricultural surplus to neighboring nations.",
+        ex_vi: "Quốc gia này đã xuất khẩu lượng nông sản thặng dư sang các nước láng giềng.",
+        syn: "Excess, remainder, leftover",
+        ant: "Deficit, shortage, scarcity"
+      },
+      {
+        word: "Tactics",
+        part: "n",
+        pron: "/ˈtæktɪks/",
+        def: "Chiến thuật, sách lược, phương cách.",
+        ex_en: "The team discussed various tactics to win the project bid.",
+        ex_vi: "Đội ngũ đã thảo luận về nhiều chiến thuật khác nhau để thắng gói thầu dự án.",
+        syn: "Strategies, methods, schemes, plans",
+        ant: "Blunders, inaction"
+      },
+      {
+        word: "Target",
+        part: "n/v",
+        pron: "/ˈtɑː.ɡɪt/",
+        def: "Chỉ tiêu, mục tiêu / Nhắm tới mục tiêu.",
+        ex_en: "The sales team met their monthly target ahead of schedule.",
+        ex_vi: "Đội ngũ bán hàng đã đạt chỉ tiêu hàng tháng trước thời hạn.",
+        syn: "Goal, objective, aim, quota",
+        ant: "None"
+      },
+      {
+        word: "Tenure",
+        part: "n",
+        pron: "/ˈtenjər/",
+        def: "Nhiệm kỳ, sự bổ nhiệm giảng viên biên chế vĩnh viễn.",
+        ex_en: "After years of contribution, he was granted permanent tenure at the university.",
+        ex_vi: "Sau nhiều năm cống hiến, ông ấy đã được trao quyền bổ nhiệm vĩnh viễn tại trường đại học.",
+        syn: "Term, period, occupancy, permanent post",
+        ant: "Instability, temporary position"
+      },
+      {
+        word: "To greatness",
+        part: "phr",
+        pron: "/tuː ˈɡreɪtnəs/",
+        def: "Hướng tới sự vĩ đại, xuất chúng.",
+        ex_en: "His vision led the small company to greatness.",
+        ex_vi: "Tầm nhìn của ông đã dẫn dắt công ty nhỏ hướng tới sự vĩ đại/thành công lớn.",
+        syn: "To success, to excellence",
+        ant: "To failure, to obscurity"
+      },
+      {
+        word: "Utensils",
+        part: "n",
+        pron: "/juːˈtensəlz/",
+        def: "Dụng cụ nhà bếp (xoong, nồi, dao, thớt...).",
+        ex_en: "Stainless steel cooking utensils are durable and easy to clean.",
+        ex_vi: "Các dụng cụ nấu ăn bằng thép không gỉ thì bền và dễ lau chùi.",
+        syn: "Tools, implements, gadgets, appliances",
+        ant: "None"
+      },
+      {
+        word: "Violations",
+        part: "n",
+        pron: "/ˌvaɪəˈleɪʃnz/",
+        def: "Sự vi phạm (luật pháp, hợp đồng, quy chế).",
+        ex_en: "Safety violations on site will result in heavy fines.",
+        ex_vi: "Các hành vi vi phạm an toàn trên công trường sẽ dẫn đến việc bị phạt nặng.",
+        syn: "Breaches, infractions, offenses",
+        ant: "Compliances, obediences, observances"
+      },
+      {
+        word: "Vital",
+        part: "adj",
+        pron: "/ˈvaɪtl/",
+        def: "Cực kỳ quan trọng, sống còn.",
+        ex_en: "Precise cost estimation is vital to the success of a tender package.",
+        ex_vi: "Ước tính chi phí chính xác là điều sống còn đối với sự thành công của một gói thầu.",
+        syn: "Essential, crucial, critical, indispensable",
+        ant: "Unimportant, minor, trivial, optional"
+      },
+      {
+        word: "Work our way down / contents",
+        part: "v.phr",
+        pron: "/wɜːrk ˈaʊər weɪ daʊn / ˈkɑːntents/",
+        def: "Giải quyết, đi qua nội dung lần lượt từ trên xuống.",
+        ex_en: "Let's look at the agenda and work our way down the contents.",
+        ex_vi: "Hãy nhìn vào chương trình nghị sự và giải quyết lần lượt từ trên xuống dưới các nội dung.",
+        syn: "Go through systematically, review in order",
+        ant: "Skip around, jumble up"
+      }
+    ];
+
+    // Trạng thái ứng dụng
+    // Nạp dữ liệu từ localStorage, nếu trống thì dùng mặc định
+    let originalWords = JSON.parse(localStorage.getItem('custom_words_list')) || defaultWords;
+    if (!localStorage.getItem('custom_words_list')) {
+      localStorage.setItem('custom_words_list', JSON.stringify(defaultWords));
+    }
+
+    // ==================================================
+    // CƠ CHẾ ĐỒNG BỘ/HÒA TRỘN TỪ MỚI TRUYỀN VÀO LOCALSTORAGE
+    // ==================================================
+    let hasMigrationUpdated = false;
+    defaultWords.forEach(defWord => {
+      const alreadyExists = originalWords.some(origWord => origWData = origWord.word.toLowerCase() === defWord.word.toLowerCase());
+      if (!alreadyExists) {
+        originalWords.push(defWord);
+        hasMigrationUpdated = true;
+      }
+    });
+
+    if (hasMigrationUpdated) {
+      originalWords.sort((a, b) => a.word.localeCompare(b.word));
+      localStorage.setItem('custom_words_list', JSON.stringify(originalWords));
+    }
+
+    let words = [...originalWords];
+    let currentIndex = 0;
+    let starredWords = JSON.parse(localStorage.getItem('starred_words_list')) || [];
+    let learnedWords = JSON.parse(localStorage.getItem('learned_words_list')) || [];
+    let showStarredOnly = false;
+    let selectedLetter = "ALL";
+    let isShuffled = false; // Trạng thái xáo trộn thẻ
+
+    // Cấu hình API Gemini
+    const apiKey = ""; // Được điền tự động khi chạy thực tế
+
+    // DOM Elements
+    const searchInput = document.getElementById('searchInput');
+    const btnFilterStarred = document.getElementById('btnFilterStarred');
+    const btnShuffle = document.getElementById('btnShuffle');
+    const shuffleText = document.getElementById('shuffleText');
+    const shuffleIcon = document.getElementById('shuffleIcon');
+    const alphabetFilters = document.getElementById('alphabetFilters');
+    const wordList = document.getElementById('wordList');
+    const filteredCount = document.getElementById('filteredCount');
+    
+    const progressCount = document.getElementById('progressCount');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const statLearned = document.getElementById('statLearned');
+    const statStarred = document.getElementById('statStarred');
+
+    const flashcard = document.getElementById('flashcard');
+    const btnSpeech = document.getElementById('btnSpeech');
+    const btnToggleStar = document.getElementById('btnToggleStar');
+    const btnMarkLearned = document.getElementById('btnMarkLearned');
+    
+    const cardIndex = document.getElementById('cardIndex');
+    const cardWord = document.getElementById('cardWord');
+    const cardPart = document.getElementById('cardPart');
+    const cardPron = document.getElementById('cardPron');
+
+    const cardBackWord = document.getElementById('cardBackWord');
+    const cardBackPart = document.getElementById('cardBackPart');
+    const cardDefinition = document.getElementById('cardDefinition');
+    const cardExampleEn = document.getElementById('cardExampleEn');
+    const cardExampleVi = document.getElementById('cardExampleVi');
+    const cardSynonyms = document.getElementById('cardSynonyms');
+    const cardAntonyms = document.getElementById('cardAntonyms');
+
+    const cardNumbering = document.getElementById('cardNumbering');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    // Các phần tử phục vụ chức năng AI
+    const aiTargetWord = document.getElementById('aiTargetWord');
+    const btnAiStory = document.getElementById('btnAiStory');
+    const btnAiSentence = document.getElementById('btnAiSentence');
+    const selectTopic = document.getElementById('selectTopic');
+    const btnAiExplain = document.getElementById('btnAiExplain');
+    
+    const aiPlaceholder = document.getElementById('aiPlaceholder');
+    const aiLoader = document.getElementById('aiLoader');
+    const aiContent = document.getElementById('aiContent');
+    const aiError = document.getElementById('aiError');
+    const aiErrorMsg = document.getElementById('aiErrorMsg');
+
+    // Các phần tử phục vụ chức năng Pop-up Modal danh sách đầy đủ
+    const btnOpenFullList = document.getElementById('btnOpenFullList');
+    const wordListModal = document.getElementById('wordListModal');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+    const modalWordList = document.getElementById('modalWordList');
+    const modalSearchInput = document.getElementById('modalSearchInput');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+
+    // Các nút quản lý từ vựng mới được bổ sung
+    const btnOpenAddModal = document.getElementById('btnOpenAddModal');
+    const btnEditCurrentWord = document.getElementById('btnEditCurrentWord');
+    const btnDeleteCurrentWord = document.getElementById('btnDeleteCurrentWord');
+    const wordFormModal = document.getElementById('wordFormModal');
+    const btnCloseFormModal = document.getElementById('btnCloseFormModal');
+    const wordForm = document.getElementById('wordForm');
+    const btnCancelForm = document.getElementById('btnCancelForm');
+    const btnSaveWord = document.getElementById('btnSaveWord');
+    const formModalTitle = document.getElementById('formModalTitle');
+    const formActionType = document.getElementById('formActionType');
+    const formEditOriginalWord = document.getElementById('formEditOriginalWord');
+
+    // Các input form
+    const inputWord = document.getElementById('inputWord');
+    const inputPart = document.getElementById('inputPart');
+    const inputPron = document.getElementById('inputPron');
+    const inputDef = document.getElementById('inputDef');
+    const inputExEn = document.getElementById('inputExEn');
+    const inputExVi = document.getElementById('inputExVi');
+    const inputSyn = document.getElementById('inputSyn');
+    const inputAnt = document.getElementById('inputAnt');
+
+    // Hộp thoại xác nhận xóa từ vựng
+    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    const deleteWordName = document.getElementById('deleteWordName');
+    const btnCancelDelete = document.getElementById('btnCancelDelete');
+    const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+    // Overlay Loading trong form khi AI hoạt động
+    const formAiLoader = document.getElementById('formAiLoader');
+    const btnAiAutofill = document.getElementById('btnAiAutofill');
+
+    // Đồng bộ danh sách vào localStorage
+    function saveWordsToLocalStorage() {
+      // Sắp xếp lại danh sách gốc A-Z trước khi lưu (trừ khi trộn thẻ đang bật)
+      originalWords.sort((a, b) => a.word.localeCompare(b.word));
+      localStorage.setItem('custom_words_list', JSON.stringify(originalWords));
+    }
+
+    // Khởi tạo phím tắt chữ cái từ A-Z
+    function initAlphabet() {
+      const letters = new Set();
+      originalWords.forEach(w => letters.add(w.word.charAt(0).toUpperCase()));
+      const sortedLetters = Array.from(letters).sort();
+      
+      alphabetFilters.innerHTML = `<button class="px-3 py-1 bg-indigo-600 text-white rounded-xl shadow transition-all duration-200" data-letter="ALL">Tất cả</button>`;
+      
+      sortedLetters.forEach(l => {
+        alphabetFilters.innerHTML += `<button class="px-3 py-1 bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all duration-200" data-letter="${l}">${l}</button>`;
+      });
+
+      // Gắn sự kiện click
+      Array.from(alphabetFilters.children).forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          Array.from(alphabetFilters.children).forEach(b => {
+            b.className = "px-3 py-1 bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all duration-200";
+          });
+          e.currentTarget.className = "px-3 py-1 bg-indigo-600 text-white rounded-xl shadow transition-all duration-200";
+          selectedLetter = e.currentTarget.getAttribute('data-letter');
+          
+          // Lọc lại dữ liệu
+          filterAndRender();
+
+          // Khi chọn một chữ cái cụ thể từ A-Z hoặc "Tất cả", mở Pop-up hiển thị toàn bộ
+          openVocabularyModal(selectedLetter);
+        });
+      });
+    }
+
+    // Thuật toán xáo trộn Fisher-Yates
+    function shuffleArray(array) {
+      let copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Bộ lọc chính của ứng dụng
+    function filterAndRender() {
+      const searchVal = searchInput.value.trim().toLowerCase();
+      
+      // 1. Thực hiện lọc dữ liệu trước
+      let filtered = originalWords.filter(item => {
+        const matchesSearch = item.word.toLowerCase().includes(searchVal) || item.def.toLowerCase().includes(searchVal);
+        const matchesLetter = selectedLetter === "ALL" || item.word.charAt(0).toUpperCase() === selectedLetter;
+        const matchesStarred = !showStarredOnly || starredWords.includes(item.word);
+        
+        return matchesSearch && matchesLetter && matchesStarred;
+      });
+
+      // 2. Nếu ở chế độ Trộn thì xáo trộn mảng đã lọc, ngược lại giữ nguyên sắp xếp A-Z gốc
+      if (isShuffled) {
+        words = shuffleArray(filtered);
+      } else {
+        words = filtered;
+      }
+
+      filteredCount.textContent = `${words.length} từ`;
+      renderList();
+      
+      if (words.length > 0) {
+        if (currentIndex >= words.length) currentIndex = 0;
+        updateCard();
+      } else {
+        showEmptyCard();
+      }
+    }
+
+    // Render danh sách từ rút gọn bên tay trái (CHỈ HIỂN THỊ TỐI ĐA 5 TỪ)
+    function renderList() {
+      wordList.innerHTML = '';
+      if (words.length === 0) {
+        wordList.innerHTML = `<div class="text-center py-4 text-slate-400 font-medium">Không tìm thấy từ nào phù hợp</div>`;
+        btnOpenFullList.classList.add('hidden');
+        return;
+      }
+
+      // Luôn hiện nút "Xem đầy đủ" nếu có từ vựng
+      btnOpenFullList.classList.remove('hidden');
+
+      // Chỉ lấy tối đa 5 từ đang hiển thị đầu tiên
+      const previewWords = words.slice(0, 5);
+
+      previewWords.forEach((item, idx) => {
+        const isStarred = starredWords.includes(item.word);
+        const isLearned = learnedWords.includes(item.word);
+        const isActive = idx === currentIndex;
+
+        const wordItem = document.createElement('div');
+        wordItem.className = `flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
+          isActive 
+            ? 'bg-indigo-50 text-indigo-700 font-bold border border-indigo-100' 
+            : 'hover:bg-slate-50 text-slate-700'
+        }`;
+
+        wordItem.innerHTML = `
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="truncate font-semibold text-sm ${isLearned ? 'line-through text-slate-400' : ''}">${item.word}</span>
+            <span class="text-xs ${isActive ? 'text-indigo-500' : 'text-slate-400'} truncate font-normal">${item.def}</span>
+          </div>
+          <div class="flex items-center gap-1.5 ml-2 shrink-0">
+            ${isStarred ? '<i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>' : ''}
+            ${isLearned ? '<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-500"></i>' : ''}
+          </div>
+        `;
+
+        wordItem.addEventListener('click', () => {
+          currentIndex = idx;
+          // Reset thẻ về mặt trước khi chuyển từ
+          flashcard.classList.remove('rotate-y-180');
+          updateCard();
+          renderList();
+        });
+
+        wordList.appendChild(wordItem);
+      });
+
+      // Nếu số từ vượt quá 5, cập nhật nhãn nút "Xem thêm"
+      if (words.length > 5) {
+        btnOpenFullList.innerHTML = `
+          <i data-lucide="expand" class="w-3.5 h-3.5"></i>
+          <span>Xem đầy đủ danh sách (+${words.length - 5} từ khác)</span>
+        `;
+      } else {
+        btnOpenFullList.innerHTML = `
+          <i data-lucide="expand" class="w-3.5 h-3.5"></i>
+          <span>Xem đầy đủ danh sách</span>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // Hiển thị trạng thái không có thẻ
+    function showEmptyCard() {
+      cardWord.textContent = "Chưa có từ vựng";
+      cardPart.textContent = "-";
+      cardPron.textContent = "Danh sách rỗng";
+      cardDefinition.textContent = "Hãy thêm một từ vựng mới bằng cách nhấp vào nút Thêm từ ở panel bên trái!";
+      cardExampleEn.textContent = "You can add your own custom words dynamically.";
+      cardExampleVi.textContent = "Bạn có thể thêm từ vựng mới tùy chỉnh của mình một cách linh hoạt.";
+      cardSynonyms.textContent = "None";
+      cardAntonyms.textContent = "None";
+      cardNumbering.textContent = "0 / 0";
+      document.getElementById('currentViewMode').textContent = "Trống";
+    }
+
+    // Cập nhật thông tin lên Flashcard 3D chính
+    function updateCard() {
+      if (words.length === 0) {
+        showEmptyCard();
+        return;
+      }
+      const current = words[currentIndex];
+
+      // Đếm thứ tự từ gốc
+      const originalIdx = originalWords.findIndex(w => w.word === current.word) + 1;
+
+      // Mặt trước
+      cardIndex.textContent = `TỪ # ${originalIdx}`;
+      cardWord.textContent = current.word;
+      cardPart.textContent = current.part;
+      cardPron.textContent = current.pron || '';
+
+      // Mặt sau
+      cardBackWord.textContent = current.word;
+      cardBackPart.textContent = current.part;
+      cardDefinition.textContent = current.def;
+      cardExampleEn.textContent = current.ex_en ? `"${current.ex_en}"` : '';
+      cardExampleVi.textContent = current.ex_vi || '';
+      cardSynonyms.textContent = current.syn || 'None';
+      cardAntonyms.textContent = current.ant || 'None';
+
+      cardNumbering.textContent = `${currentIndex + 1} / ${words.length}`;
+
+      // Cập nhật mục tiêu từ vựng cho Trợ lý AI
+      aiTargetWord.textContent = current.word;
+
+      // Cập nhật Tiêu đề thanh hiển thị chính bằng từ vựng đang học
+      document.getElementById('currentViewMode').textContent = current.word;
+
+      // Reset màn hình kết quả AI về ban đầu khi chuyển thẻ để tránh nhầm lẫn từ cũ/mới
+      resetAiOutputState();
+
+      // Cập nhật nút Star & Learned
+      if (starredWords.includes(current.word)) {
+        btnToggleStar.innerHTML = '<i data-lucide="star" class="w-5 h-5 fill-amber-400 text-amber-400"></i>';
+      } else {
+        btnToggleStar.innerHTML = '<i data-lucide="star" class="w-5 h-5"></i>';
+      }
+
+      const btnMarkLearnedText = document.getElementById('btnMarkLearned');
+      if (learnedWords.includes(current.word)) {
+        btnMarkLearnedText.textContent = "Đã thuộc từ này (Bỏ thuộc)";
+        btnMarkLearnedText.parentElement.className = "flex items-center gap-1 text-emerald-600 font-bold";
+      } else {
+        btnMarkLearnedText.textContent = "Đánh dấu đã thuộc";
+        btnMarkLearnedText.parentElement.className = "flex items-center gap-1 text-slate-500 hover:text-indigo-600 font-bold";
+      }
+
+      lucide.createIcons();
+      updateStatistics();
+    }
+
+    // Cập nhật tiến độ học tập toàn thời gian
+    function updateStatistics() {
+      const total = originalWords.length;
+      const learned = learnedWords.length;
+      const starred = starredWords.length;
+
+      statLearned.textContent = learned;
+      statStarred.textContent = starred;
+
+      progressCount.textContent = `${learned}/${total}`;
+      const pct = total > 0 ? Math.round((learned / total) * 100) : 0;
+      progressPercent.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    // Reset trạng thái AI
+    function resetAiOutputState() {
+      aiPlaceholder.classList.remove('hidden');
+      aiLoader.classList.add('hidden');
+      aiContent.classList.add('hidden');
+      aiError.classList.add('hidden');
+    }
+
+    // ==========================================
+    // QUẢN LÝ POP-UP MODAL DANH SÁCH TỪ VỰNG ĐẦY ĐỦ
+    // ==========================================
+    
+    // Mở Pop-up danh sách từ vựng chi tiết
+    function openVocabularyModal(letter = "ALL") {
+      wordListModal.classList.remove('hidden');
+      modalSearchInput.value = ""; // Clear tìm kiếm cũ trong pop-up
+      
+      if (letter === "ALL") {
+        modalTitle.textContent = "Toàn Bộ Danh Sách Từ Vựng";
+        modalSubtitle.textContent = `Tổng số ${words.length} từ đang hoạt động`;
+      } else {
+        modalTitle.textContent = `Từ Vựng Bắt Đầu Bằng: "${letter}"`;
+        modalSubtitle.textContent = `Tìm thấy ${words.length} từ phù hợp`;
+      }
+
+      renderModalWordList("");
+    }
+
+    // Đóng Pop-up danh sách đầy đủ
+    function closeVocabularyModal() {
+      wordListModal.classList.add('hidden');
+    }
+
+    // Render danh sách từ bên trong Pop-up (hỗ trợ lọc từ trực tiếp)
+    function renderModalWordList(filterQuery = "") {
+      modalWordList.innerHTML = "";
+      const query = filterQuery.toLowerCase().trim();
+
+      // Lọc danh sách từ hiện tại của bộ lọc theo chuỗi tìm kiếm trong Modal
+      const modalFilteredWords = words.filter(item => 
+        item.word.toLowerCase().includes(query) || 
+        item.def.toLowerCase().includes(query)
+      );
+
+      if (modalFilteredWords.length === 0) {
+        modalWordList.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i data-lucide="compass" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <p class="text-sm font-semibold">Không tìm thấy từ vựng phù hợp với tìm kiếm</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      modalFilteredWords.forEach((item) => {
+        const isStarred = starredWords.includes(item.word);
+        const isLearned = learnedWords.includes(item.word);
+        
+        // Tìm xem index của từ này trong danh sách hoạt động 'words' là bao nhiêu
+        const realIdx = words.findIndex(w => w.word === item.word);
+        const isActive = realIdx === currentIndex;
+
+        const wordCard = document.createElement('div');
+        wordCard.className = `flex items-center justify-between p-4 rounded-2xl cursor-pointer border transition-all ${
+          isActive 
+            ? 'bg-indigo-50/70 border-indigo-200 text-indigo-800 font-bold' 
+            : 'bg-white hover:bg-slate-50 border-slate-100 hover:border-slate-200 text-slate-700'
+        }`;
+
+        wordCard.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-base font-extrabold tracking-tight ${isLearned ? 'line-through text-slate-400' : ''}">${item.word}</span>
+              <span class="text-[10px] font-black uppercase px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded">${item.part}</span>
+              <span class="text-xs font-semibold text-slate-400">${item.pron}</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium truncate">${item.def}</p>
+          </div>
+          <div class="flex items-center gap-2 ml-4 shrink-0">
+            ${isStarred ? '<i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>' : ''}
+            ${isLearned ? '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i>' : ''}
+          </div>
+        `;
+
+        // Khi click vào từ trong pop-up: Chuyển thẻ chính, đóng pop-up
+        wordCard.addEventListener('click', () => {
+          if (realIdx !== -1) {
+            currentIndex = realIdx;
+            flashcard.classList.remove('rotate-y-180');
+            updateCard();
+            renderList();
+            closeVocabularyModal();
+          }
+        });
+
+        modalWordList.appendChild(wordCard);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Sự kiện lắng nghe tìm kiếm trong Pop-up
+    modalSearchInput.addEventListener('input', (e) => {
+      renderModalWordList(e.target.value);
+    });
+
+    // Mở pop-up đầy đủ qua nút Xem thêm
+    btnOpenFullList.addEventListener('click', () => {
+      openVocabularyModal(selectedLetter);
+    });
+
+    // Sự kiện đóng pop-up
+    btnCloseModal.addEventListener('click', closeVocabularyModal);
+    wordListModal.addEventListener('click', (e) => {
+      if (e.target === wordListModal) closeVocabularyModal();
+    });
+
+    // ==========================================
+    // QUẢN LÝ THÊM / CHỈNH SỬA / XÓA TỪ VỰNG DÂN CHƠI
+    // ==========================================
+
+    // Mở Modal để THÊM TỪ MỚI
+    btnOpenAddModal.addEventListener('click', () => {
+      formActionType.value = "ADD";
+      formModalTitle.textContent = "Thêm Từ Vựng Mới";
+      document.getElementById('formIcon').setAttribute('data-lucide', 'plus-circle');
+      wordForm.reset();
+      wordFormModal.classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    // Mở Modal để SỬA TỪ HIỆN TẠI
+    btnEditCurrentWord.addEventListener('click', () => {
+      if (words.length === 0) return;
+      const current = words[currentIndex];
+
+      formActionType.value = "EDIT";
+      formEditOriginalWord.value = current.word;
+      formModalTitle.textContent = `Chỉnh Sửa Từ: "${current.word}"`;
+      document.getElementById('formIcon').setAttribute('data-lucide', 'pencil');
+
+      // Điền sẵn dữ liệu vào form
+      inputWord.value = current.word;
+      inputPart.value = current.part;
+      inputPron.value = current.pron || '';
+      inputDef.value = current.def;
+      inputExEn.value = current.ex_en || '';
+      inputExVi.value = current.ex_vi || '';
+      inputSyn.value = current.syn || '';
+      inputAnt.value = current.ant || '';
+
+      wordFormModal.classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    // Sự kiện đóng Form Modal
+    function closeFormModal() {
+      wordFormModal.classList.add('hidden');
+      formAiLoader.classList.add('hidden'); // Ẩn loader nếu có
+      wordForm.reset();
+    }
+    btnCloseFormModal.addEventListener('click', closeFormModal);
+    btnCancelForm.addEventListener('click', closeFormModal);
+
+    // Đồng bộ lại thẻ học sau khi hoàn thành Lưu/Sửa
+    function realignActiveCardAfterSave(savedWordName) {
+      saveWordsToLocalStorage();
+      initAlphabet();
+      
+      // Thực hiện lọc lại dữ liệu
+      const searchVal = searchInput.value.trim().toLowerCase();
+      let filtered = originalWords.filter(item => {
+        const matchesSearch = item.word.toLowerCase().includes(searchVal) || item.def.toLowerCase().includes(searchVal);
+        const matchesLetter = selectedLetter === "ALL" || item.word.charAt(0).toUpperCase() === selectedLetter;
+        const matchesStarred = !showStarredOnly || starredWords.includes(item.word);
+        return matchesSearch && matchesLetter && matchesStarred;
+      });
+
+      if (isShuffled) {
+        words = shuffleArray(filtered);
+      } else {
+        words = filtered;
+      }
+
+      filteredCount.textContent = `${words.length} từ`;
+      renderList();
+
+      const foundIndex = words.findIndex(w => w.word.toLowerCase() === savedWordName.toLowerCase());
+      if (foundIndex !== -1) {
+        currentIndex = foundIndex;
+      } else {
+        currentIndex = 0;
+      }
+      flashcard.classList.remove('rotate-y-180');
+      updateCard();
+      renderList();
+    }
+
+    // Mở hộp thoại XÓA TỪ VỰNG HIỆN TẠI
+    btnDeleteCurrentWord.addEventListener('click', () => {
+      if (words.length === 0) return;
+      const current = words[currentIndex];
+      deleteWordName.textContent = current.word;
+      deleteConfirmModal.classList.remove('hidden');
+    });
+
+    // Hủy lệnh xóa
+    btnCancelDelete.addEventListener('click', () => {
+      deleteConfirmModal.classList.add('hidden');
+    });
+
+    // Chấp nhận XÓA TỪ VỰNG
+    btnConfirmDelete.addEventListener('click', () => {
+      if (words.length === 0) return;
+      const currentWordName = words[currentIndex].word;
+
+      // Loại bỏ từ vựng ra khỏi mảng dữ liệu gốc
+      originalWords = originalWords.filter(w => w.word !== currentWordName);
+      saveWordsToLocalStorage();
+
+      // Dọn dẹp cả dữ liệu thuộc và sao lưu
+      starredWords = starredWords.filter(w => w !== currentWordName);
+      learnedWords = learnedWords.filter(w => w !== currentWordName);
+      localStorage.setItem('starred_words_list', JSON.stringify(starredWords));
+      localStorage.setItem('learned_words_list', JSON.stringify(learnedWords));
+
+      // Đóng modal xác nhận xóa
+      deleteConfirmModal.classList.add('hidden');
+
+      // Tái cấu trúc lại bảng chữ cái và bộ lọc
+      initAlphabet();
+      
+      // Giữ nguyên hoặc dịch chuyển thẻ một vị trí hợp lý
+      if (currentIndex >= words.length - 1) {
+        currentIndex = Math.max(0, words.length - 2);
+      }
+      
+      filterAndRender();
+    });
+
+    // ==========================================
+    // QUẢN LÝ CÁC HOẠT ĐỘNG KHÁC CỦA THẺ
+    // ==========================================
+
+    // Chức năng lật thẻ
+    flashcard.addEventListener('click', (e) => {
+      // Tránh việc nhấn các nút bên trong thẻ gây lật ngoài ý muốn
+      if (e.target.closest('#btnMarkLearned') || e.target.closest('button')) return;
+      flashcard.classList.toggle('rotate-y-180');
+    });
+
+    // Phát âm từ vựng bằng tiếng Anh
+    btnSpeech.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (words.length === 0) return;
+      const utterance = new SpeechSynthesisUtterance(words[currentIndex].word);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    });
+
+    // Lưu / Bỏ lưu từ vựng yêu thích
+    btnToggleStar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (words.length === 0) return;
+      const word = words[currentIndex].word;
+      if (starredWords.includes(word)) {
+        starredWords = starredWords.filter(w => w !== word);
+      } else {
+        starredWords.push(word);
+      }
+      localStorage.setItem('starred_words_list', JSON.stringify(starredWords));
+      updateCard();
+      renderList();
+    });
+
+    // Đánh dấu đã học xong từ
+    btnMarkLearned.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (words.length === 0) return;
+      const word = words[currentIndex].word;
+      if (learnedWords.includes(word)) {
+        learnedWords = learnedWords.filter(w => w !== word);
+      } else {
+        learnedWords.push(word);
+      }
+      localStorage.setItem('learned_words_list', JSON.stringify(learnedWords));
+      updateCard();
+      renderList();
+    });
+
+    // Chuyển từ tiếp theo
+    btnNext.addEventListener('click', () => {
+      if (words.length === 0) return;
+      currentIndex = (currentIndex + 1) % words.length;
+      flashcard.classList.remove('rotate-y-180');
+      updateCard();
+      renderList();
+    });
+
+    // Chuyển từ trước đó
+    btnPrev.addEventListener('click', () => {
+      if (words.length === 0) return;
+      currentIndex = (currentIndex - 1 + words.length) % words.length;
+      flashcard.classList.remove('rotate-y-180');
+      updateCard();
+      renderList();
+    });
+
+    // Lọc theo từ đã lưu
+    btnFilterStarred.addEventListener('click', () => {
+      showStarredOnly = !showStarredOnly;
+      if (showStarredOnly) {
+        btnFilterStarred.className = "flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-amber-700 bg-amber-100 rounded-xl shadow-sm transition-all";
+      } else {
+        btnFilterStarred.className = "flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-amber-50 hover:text-amber-600 rounded-xl transition-all";
+      }
+      currentIndex = 0;
+      filterAndRender();
+    });
+
+    // Chuyển đổi Trộn ngẫu nhiên / Thứ tự
+    btnShuffle.addEventListener('click', () => {
+      isShuffled = !isShuffled;
+      const activeWord = words[currentIndex]?.word; // Ghi nhớ từ đang học dở
+
+      if (isShuffled) {
+        btnShuffle.className = "flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-indigo-700 bg-indigo-100 rounded-xl shadow-sm transition-all";
+        shuffleText.textContent = "Trộn ngẫu nhiên";
+        shuffleIcon.setAttribute('data-lucide', 'shuffle');
+      } else {
+        btnShuffle.className = "flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all";
+        shuffleText.textContent = "Theo thứ tự A-Z";
+        shuffleIcon.setAttribute('data-lucide', 'sort-asc');
+      }
+
+      // Render lại và tự xáo trộn/sắp xếp danh sách
+      filterAndRender();
+
+      // Đảm bảo không bị mất từ đang học sau khi chuyển chế độ
+      if (activeWord) {
+        const newIdx = words.findIndex(w => w.word === activeWord);
+        if (newIdx !== -1) {
+          currentIndex = newIdx;
+          updateCard();
+          renderList();
+        }
+      }
+      
+      lucide.createIcons();
+    });
+
+    // Tìm kiếm từ vựng thời gian thực
+    searchInput.addEventListener('input', () => {
+      currentIndex = 0;
+      filterAndRender();
+    });
+
+    // Hỗ trợ điều hướng bằng bàn phím tiện lợi
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === searchInput || document.activeElement === modalSearchInput || 
+          document.activeElement === inputWord || document.activeElement === inputPart || 
+          document.activeElement === inputPron || document.activeElement === inputDef || 
+          document.activeElement === inputExEn || document.activeElement === inputExVi || 
+          document.activeElement === inputSyn || document.activeElement === inputAnt) return; // Không phím tắt khi đang gõ
+      
+      if (e.code === "Space") {
+        e.preventDefault();
+        flashcard.classList.toggle('rotate-y-180');
+      } else if (e.code === "ArrowRight") {
+        btnNext.click();
+      } else if (e.code === "ArrowLeft") {
+        btnPrev.click();
+      }
+    });
+
+    // ==========================================
+    // TÍCH HỢP GEMINI API CHUẨN HOÀN CHỈNH
+    // ==========================================
+    
+    // Hàm gọi API với Exponential Backoff (Thử lại luỹ thừa tối đa 5 lần)
+    async function fetchGeminiWithRetry(payload, retries = 5, delay = 1000) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+      
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          
+          if (response.ok) {
+            return await response.json();
+          }
+        } catch (error) {
+          // Không log lỗi bảo mật
+        }
+        
+        if (i < retries - 1) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2; // Tăng gấp đôi thời gian chờ
+        }
+      }
+      throw new Error("Không thể kết nối đến máy chủ Trí tuệ Nhân tạo sau nhiều lần thử lại. Vui lòng kiểm tra lại cấu hình hoặc thử lại sau ít phút!");
+    }
+
+    // Hiển thị nội dung lấy được lên giao diện trợ lý
+    function displayAiResult(htmlContent) {
+      aiPlaceholder.classList.add('hidden');
+      aiLoader.classList.add('hidden');
+      aiError.classList.add('hidden');
+      
+      aiContent.innerHTML = htmlContent;
+      aiContent.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Hiển thị lỗi thân thiện ở khu vực trợ lý
+    function displayAiError(message) {
+      aiPlaceholder.classList.add('hidden');
+      aiLoader.classList.add('hidden');
+      aiContent.classList.add('hidden');
+      
+      aiErrorMsg.textContent = message;
+      aiError.classList.remove('hidden');
+    }
+
+    // Hiển thị thanh tải ở khu vực trợ lý
+    function showAiLoading() {
+      aiPlaceholder.classList.add('hidden');
+      aiContent.classList.add('hidden');
+      aiError.classList.add('hidden');
+      aiLoader.classList.remove('hidden');
+    }
+
+    // Gửi yêu cầu phân tích tới Gemini (dành cho Trợ lý AI học tập)
+    async function requestGeminiService(promptText, systemInstruction) {
+      showAiLoading();
+      
+      const payload = {
+        contents: [
+          { parts: [{ text: promptText }] }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(payload);
+        const aiResponseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (aiResponseText) {
+          const formattedHtml = formatMarkdownToHtml(aiResponseText);
+          displayAiResult(formattedHtml);
+        } else {
+          displayAiError("Không tìm thấy phản hồi phù hợp từ AI. Vui lòng thử lại!");
+        }
+      } catch (err) {
+        displayAiError(err.message || "Đã xảy ra lỗi không xác định khi tải dữ liệu từ AI.");
+      }
+    }
+
+    // Trình phân tích Markdown đơn giản sang HTML
+    function formatMarkdownToHtml(text) {
+      let formatted = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        // Định dạng tiêu đề bậc 3 (###)
+        .replace(/^### (.*$)/gim, '<h4 class="text-sm font-extrabold text-indigo-700 mt-3 mb-1 flex items-center gap-1.5"><span class="w-1.5 h-3 bg-indigo-500 rounded-full"></span>$1</h4>')
+        // Định dạng in đậm (**text**)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+        // Định dạng in nghiêng (*text*)
+        .replace(/\*(.*?)\*/g, '<em class="italic text-slate-600">$1</em>')
+        // Định dạng xuống dòng
+        .replace(/\n/g, '<br>');
+      
+      return `<div class="space-y-2 text-slate-700 font-medium">${formatted}</div>`;
+    }
+
+    // ==================================================
+    // CƠ CHẾ ĐIỀN THÔNG TIN TỰ ĐỘNG BẰNG GEMINI STRUCTURED JSON
+    // ==================================================
+
+    // Định nghĩa Schema JSON trả về từ Gemini cho form từ vựng
+    const wordAnalysisSchema = {
+      type: "OBJECT",
+      properties: {
+        part: { type: "STRING", description: "Từ loại viết tắt bằng tiếng Anh (ví dụ: v, n, adj, adv, phr)" },
+        pron: { type: "STRING", description: "Phiên âm quốc tế IPA chuẩn, đặt giữa hai dấu gạch chéo. Ví dụ: /ˈɪnəveɪt/" },
+        def: { type: "STRING", description: "Định nghĩa hoặc nghĩa tiếng Việt chính xác, ngắn gọn và trực quan nhất của từ" },
+        ex_en: { type: "STRING", description: "Một câu ví dụ bằng tiếng Anh chứa từ này ở dạng tự nhiên nhất" },
+        ex_vi: { type: "STRING", description: "Dịch nghĩa tiếng Việt hoàn hảo, tự nhiên cho câu ví dụ trên" },
+        syn: { type: "STRING", description: "2-3 từ đồng nghĩa tiếng Anh phổ biến, cách nhau bằng dấu phẩy" },
+        ant: { type: "STRING", description: "2-3 từ trái nghĩa tiếng Anh phổ biến, cách nhau bằng dấu phẩy" }
+      },
+      required: ["part", "pron", "def", "ex_en", "ex_vi", "syn", "ant"]
+    };
+
+    // Hàm gọi AI điền dữ liệu tự động cho Form từ vựng
+    async function autofillFormWithAi(wordToAnalyze) {
+      if (!wordToAnalyze) return null;
+
+      formAiLoader.classList.remove('hidden'); // Hiển thị loader overlay
+
+      const systemInstruction = "Bạn là trợ lý từ điển Anh-Việt học thuật chuyên nghiệp. Hãy phân tích từ vựng tiếng Anh được yêu cầu và cung cấp đầy đủ thông tin chuẩn xác theo mẫu cấu trúc JSON.";
+      const prompt = `Phân tích từ vựng: "${wordToAnalyze}"`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: wordAnalysisSchema
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(payload);
+        const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (jsonText) {
+          const parsedData = JSON.parse(jsonText);
+          
+          // Điền dữ liệu vào form
+          inputPart.value = parsedData.part || '';
+          inputPron.value = parsedData.pron || '';
+          inputDef.value = parsedData.def || '';
+          inputExEn.value = parsedData.ex_en || '';
+          inputExVi.value = parsedData.ex_vi || '';
+          inputSyn.value = parsedData.syn || '';
+          inputAnt.value = parsedData.ant || '';
+          
+          return parsedData;
+        }
+      } catch (err) {
+        alert("Có sự cố khi kết nối tới Trí tuệ nhân tạo để tự động điền. Bạn có thể tự điền các trường này thủ công.");
+      } finally {
+        formAiLoader.classList.add('hidden'); // Ẩn loader overlay
+      }
+      return null;
+    }
+
+    // Sự kiện khi bấm nút "Tự điền ✨"
+    btnAiAutofill.addEventListener('click', async () => {
+      const word = inputWord.value.trim();
+      if (!word) {
+        alert("Vui lòng nhập Từ Vựng trước khi yêu cầu AI tự động điền!");
+        inputWord.focus();
+        return;
+      }
+      await autofillFormWithAi(word);
+    });
+
+    // SỰ KIỆN LƯU TỪ VỰNG CHUẨN XỬ LÝ ĐỘC QUYỀN (Không trùng lắp)
+    btnSaveWord.addEventListener('click', async () => {
+      const action = formActionType.value;
+      const wordVal = inputWord.value.trim();
+      
+      // Kiểm tra ô nhập Từ Vựng bắt buộc duy nhất
+      if (!wordVal) {
+        alert("Vui lòng điền Từ Vựng (Đây là ô bắt buộc duy nhất!)");
+        inputWord.focus();
+        return;
+      }
+
+      // Nếu các trường quan trọng khác còn trống, tự động gọi AI điền giúp người dùng trước khi lưu
+      const partVal = inputPart.value.trim();
+      const defVal = inputDef.value.trim();
+      
+      if (!partVal || !defVal) {
+        // AI tự động phân tích và lấp đầy các ô trống
+        const success = await autofillFormWithAi(wordVal);
+        if (!success) {
+          alert("Lỗi tự động điền thông tin bằng AI. Vui lòng thử điền lại hoặc điền thủ công!");
+          return;
+        }
+      }
+
+      // Nạp thông tin đã cập nhật mới nhất (sau khi được điền bởi người dùng hoặc AI)
+      const finalWordData = {
+        word: wordVal,
+        part: inputPart.value.trim(),
+        pron: inputPron.value.trim(),
+        def: inputDef.value.trim(),
+        ex_en: inputExEn.value.trim(),
+        ex_vi: inputExVi.value.trim(),
+        syn: inputSyn.value.trim(),
+        ant: inputAnt.value.trim()
+      };
+
+      if (action === "ADD") {
+        // Kiểm tra trùng lắp ở danh sách gốc
+        const isExist = originalWords.some(w => w.word.toLowerCase() === wordVal.toLowerCase());
+        if (isExist) {
+          alert("Từ vựng này đã tồn tại trong bộ từ điển của bạn!");
+          return;
+        }
+        originalWords.push(finalWordData);
+        closeFormModal();
+        realignActiveCardAfterSave(wordVal);
+
+      } else if (action === "EDIT") {
+        const oldWord = formEditOriginalWord.value;
+        
+        // TIẾN TRÌNH XÓA TOÀN BỘ LƯU TRỮ VỀ TỪ CŨ VÀ ĐỒNG BỘ CHỈ NHẬN TỪ MỚI SỬA
+        originalWords = originalWords.filter(w => w.word !== oldWord); // Loại bỏ hẳn từ cũ
+        originalWords.push(finalWordData); // Thêm phiên bản mới hoàn toàn
+        
+        // Đồng bộ hóa yêu thích và tiến trình đã thuộc (Chỉ giữ từ mới)
+        if (oldWord !== wordVal) {
+          // Xóa lưu trữ từ cũ
+          starredWords = starredWords.filter(w => w !== oldWord);
+          learnedWords = learnedWords.filter(w => w !== oldWord);
+          
+          // Chuyển quyền trạng thái sang từ mới nếu từ cũ đã từng được Star/Learn
+          if (starredWords.includes(oldWord)) starredWords.push(wordVal);
+          if (learnedWords.includes(oldWord)) learnedWords.push(wordVal);
+          
+          localStorage.setItem('starred_words_list', JSON.stringify(starredWords));
+          localStorage.setItem('learned_words_list', JSON.stringify(learnedWords));
+        }
+        
+        closeFormModal();
+        realignActiveCardAfterSave(wordVal);
+      }
+    });
+
+    // 1. Tính năng AI: Tạo Câu Chuyện
+    btnAiStory.addEventListener('click', () => {
+      if (words.length === 0) return;
+      const current = words[currentIndex];
+      
+      const systemPrompt = "Bạn là chuyên gia giảng dạy tiếng Anh. Viết một câu chuyện siêu ngắn (khoảng 3-4 câu), hài hước hoặc ý nghĩa giúp học viên hiểu từ vựng qua ngữ cảnh. Viết bản tiếng Anh trước, rồi dịch nghĩa tiếng Việt chi tiết phía dưới.";
+      const prompt = `Hãy viết một câu chuyện ngắn bằng tiếng Anh có chứa từ khóa "${current.word}" (định nghĩa là: ${current.def}). Định dạng in đậm từ khóa đó trong bài viết.`;
+      
+      requestGeminiService(prompt, systemPrompt);
+    });
+
+    // 2. Tính năng AI: Đặt Câu Mới theo chủ đề
+    btnAiSentence.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (words.length === 0) return;
+      const current = words[currentIndex];
+      const topic = selectTopic.value;
+      
+      const systemPrompt = "Bạn là trợ lý đặt câu tiếng Anh chuẩn bản xứ theo chủ đề cụ thể. Đưa ra 2 câu ví dụ mới kèm giải nghĩa tiếng Việt cụ thể.";
+      const prompt = `Hãy đặt 2 câu ví dụ hoàn toàn mới và thực tế có chứa từ khóa "${current.word}" thuộc chủ đề "${topic}". Định dạng in đậm từ đó trong câu ví dụ của bạn.`;
+      
+      requestGeminiService(prompt, systemPrompt);
+    });
+
+    // Ngăn chặn sự kiện nổi bọt khi nhấn vào ô chọn chủ đề
+    selectTopic.addEventListener('click', (e) => e.stopPropagation());
+    selectTopic.addEventListener('change', (e) => e.stopPropagation());
+
+    // 3. Tính năng AI: Giải Thích Chuyên Sâu
+    btnAiExplain.addEventListener('click', () => {
+      if (words.length === 0) return;
+      const current = words[currentIndex];
+      
+      const systemPrompt = "Bạn là một từ điển học thuật thông minh. Hãy giải thích chi tiết các khía cạnh bổ sung hữu ích của từ vựng được yêu cầu.";
+      const prompt = `Cung cấp cho tôi:
+### Mẹo ghi nhớ (Mnemonic)
+Giải thích một cách liên tưởng dễ thương hoặc dễ nhớ để nhớ từ "${current.word}".
+
+### Các cụm từ đi kèm phổ biến (Collocations)
+Liệt kê 2-3 cụm từ hay đi kèm phổ biến nhất với từ này.
+
+### Phân biệt cách dùng
+Ghi chú ngắn gọn nếu có điểm gì dễ nhầm lẫn hoặc lưu ý đặc biệt về từ này trong thực tế.`;
+      
+      requestGeminiService(prompt, systemPrompt);
+    });
+
+    // Khởi chạy ứng dụng lần đầu
+    initAlphabet();
+    filterAndRender();
+  </script>
+</body>
+</html>
