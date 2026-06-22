@@ -1,0 +1,2 @@
+# EL-flashcard
+study el
